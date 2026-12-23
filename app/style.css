@@ -39,3 +39,7 @@ input[type=checkbox] { accent-color:#17674f; width:19px; height:19px }
   .section h2 { font-size:18px }
   .primary { padding:10px }
 }
+nav { display:flex; gap:16px }
+nav a { padding:8px 0; text-decoration:none; color:#586d65; border-bottom:2px solid transparent; font-size:15px }
+nav a[aria-current] { color:#17674f; border-color:currentColor; font-weight:600 }
+@media(max-width:360px) { header small { display:none } }

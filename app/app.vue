@@ -1,10 +1,21 @@
 <script setup lang="ts">
+import type { Agenda, OutcomeCommand } from '../shared/agenda'
+import TodayAgenda from './components/TodayAgenda.vue'
 import WeekPreview from "./components/WeekPreview.vue"
 import { draft, days, type Planning, type Draft, type Obligation } from '../shared/draft'
 import { addDays, calendar } from '../shared/week'
 import './style.css'
 
 const { data, error, refresh } = await useFetch<Planning>('/api/draft')
+const todayView = ref(window.location.hash === '#today')
+function navigate() {
+  message.value = ''
+  todayView.value = window.location.hash === '#today'
+  syncCalendar()
+}
+onMounted(()=>window.addEventListener('hashchange',navigate))
+onUnmounted(()=>window.removeEventListener('hashchange',navigate))
+useHead({title:()=>todayView.value ? 'Today · RAIL' : 'Constitution · RAIL'})
 const plan = computed(() => data.value?.plan)
 const busy = ref(false)
 const message = ref('')
@@ -119,6 +130,25 @@ async function write(body:Record<string,unknown>) {
     if (deferred && !modal.value?.open) syncCalendar()
   }
 }
+async function record(command:OutcomeCommand) {
+  if (busy.value || !data.value) return
+  message.value = ''
+  busy.value = true
+  try {
+    const result = await $fetch<{agenda:Agenda,now:string}>('/api/today',{method:'POST', body:command})
+    data.value = {...data.value, ...result}
+  } catch (error:any) {
+    await refresh()
+    message.value = error.statusCode === 409
+      ? 'This session changed or its date closed. Check the latest agenda.'
+      : error.statusCode === 422 ? 'Check the minutes or reason and try again.'
+      : 'Could not confirm the outcome. Check the latest agenda before retrying.'
+  } finally {
+    busy.value = false
+    if (deferred) syncCalendar()
+  }
+}
+function showConstitution() { window.location.hash = 'constitution' }
 function submit() {
   const next = copy()
   const i = index.value, j = row.value
@@ -159,13 +189,20 @@ function remove(i:number,j=-1) {
 </script>
 
 <template>
-  <header><strong><i></i> RAIL</strong><span>Constitution</span><small>Local</small></header>
+  <header><strong><i></i> RAIL</strong><nav aria-label="Main">
+    <a href="#today" :aria-current="todayView ? 'page' : undefined">Today</a>
+    <a href="#constitution" :aria-current="!todayView ? 'page' : undefined">Constitution</a>
+  </nav><small>Local</small></header>
   <main>
-    <p v-if="error" role="alert">Couldn’t load your draft. Check the database and <button @click="refresh()">Retry</button></p>
+    <p v-if="error" role="alert">Couldn’t load RAIL. Check the database and <button @click="refresh()">Retry</button></p>
     <template v-else-if="data">
+      <p v-if="message && !modal?.open" role="alert">{{ message }}</p>
+      <TodayAgenda v-if="todayView" :agenda="data.agenda" :busy="busy"
+        @record="record" @constitution="showConstitution"/>
+      <template v-else>
       <p class="kicker">{{ plan || data.active || data.queued ? 'Weekly routine' : 'First setup' }}</p>
       <h1>{{ plan || data.active || data.queued ? 'Constitution' : 'Set your week' }}</h1>
-      <p v-if="message && !modal?.open" role="alert">{{ message }}</p>
+
       <article v-for="version in [data.active,data.queued].filter(Boolean)" :key="version!.id">
         <h2>{{ version === data.active ? 'Active' : 'Queued' }} · from {{ version!.first }}</h2>
         <p v-if="version === data.active">Current cycle · {{ activeCycle }}</p>
@@ -222,6 +259,7 @@ function remove(i:number,j=-1) {
         <WeekPreview v-if="data.now && plan.departments.some(d=>d.obligations.length)" :plan="plan"
           :now="data.now" :replacement="!!data.active" @commit="commit"/>
       </fieldset>
+      </template>
     </template>
     <dialog ref="modal" aria-labelledby="title" @cancel="busy ? $event.preventDefault() : message=''" @close="closed">
       <form @submit.prevent="submit">

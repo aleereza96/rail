@@ -5,9 +5,9 @@ Use Node 22.20 or compatible, npm and Docker Compose v2. Start Docker Desktop fi
 1. Install with `npm ci --legacy-peer-deps`.
 2. Run `npm run db`. This creates a random credential in `.local/password` on first use and starts PostgreSQL 17 on 127.0.0.1 port 55432.
 3. Run `npm run dev` and open [RAIL](http://127.0.0.1:3210). The local API only accepts localhost or 127.0.0.1 on port 3210.
-4. Confirm the calendar settings and add a department, then add its recurring obligations. Each save writes the whole ordered draft with a revision check. Reload to see another tab's changes. Stage 2 adds preview, commitment, cloning, queue withdrawal and rollover on access. Active versions cannot be edited. Sessions are generated through today on access. Daily execution is still pending.
+4. Confirm the calendar settings and add a department, then add its recurring obligations. Each save writes the whole ordered draft with a revision check. Reload to see another tab's changes. Stage 2 adds preview, commitment, cloning, queue withdrawal and rollover on access. Active versions cannot be edited. Sessions are generated through today on access. Open [Today](http://127.0.0.1:3210/#today) for the local Stage 3 preview. Complete a session, report partial minutes, excuse with a reason or undo a recording on its scheduled day. Closed pending sessions become Missed on the next request. Corrections and a user-facing history view are still pending.
 
-Stop Nuxt with Ctrl+C and use `docker compose stop db` to stop PostgreSQL. Keep the named volume and credential together. Deleting the volume loses drafts. The SQL bootstrap runs only on first initialization. To upgrade a Stage 1 volume, run `docker compose exec -T db psql -U rail -d rail -v ON_ERROR_STOP=1 -1 < scripts/schema.sql` once before starting Nuxt. Do not expose this development setup to a network.
+Stop Nuxt with Ctrl+C and use `docker compose stop db` to stop PostgreSQL. Keep the named volume and credential together. Deleting the volume loses drafts. The SQL bootstrap runs only on first initialization. To upgrade an older local volume, run `docker compose exec -T db psql -U rail -d rail -v ON_ERROR_STOP=1 -1 < scripts/schema.sql` once before starting Nuxt. Do not expose this development setup to a network.
 
 ## Verification
 

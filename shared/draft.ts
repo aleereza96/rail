@@ -1,3 +1,4 @@
+import type { Agenda } from './agenda.ts'
 import { z } from 'zod'
 
 export const days = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
@@ -33,4 +34,4 @@ export function cycleStart(instant: Date, zone: string, start: number) {
 }
 
 export type Version = { id:string, snapshot:Draft, first:string }
-export type Planning = State & { active:Version|null, queued:Version|null, now:string }
+export type Planning = State & { active:Version|null, queued:Version|null, now:string, agenda:Agenda }

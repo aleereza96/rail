@@ -1,23 +1,8 @@
-import pg from 'pg'
-import { readFileSync } from 'node:fs'
+import { pool, checkLocalRequest } from '../utils/local'
 import { change, InvalidPlan, DraftConflict, RemovalRequired, planningTransaction } from '../utils/planning'
 
-const pool = new pg.Pool({
-  host:'127.0.0.1', port:55432, database:'rail', user:'rail',
-  password: () => readFileSync('.local/password','utf8'),
-  max: 2
-})
-pool.on('error', () => console.error('Database connection interrupted'))
 export default defineEventHandler(async event => {
-  setResponseHeader(event,'Cache-Control','private, no-store')
-  const host = getHeader(event,'host')
-  const port = process.env.NITRO_PORT || '3210'
-  if (!host || !['localhost:'+port,'127.0.0.1:'+port].includes(host) ||
-      (getHeader(event,'origin') && getHeader(event,'origin') !== 'http://' + host))
-    throw createError({statusCode:403})
-  if (!['GET','PUT'].includes(event.method)) throw createError({statusCode:405})
-  if (event.method === 'PUT' && getHeader(event,'origin') !== 'http://' + host)
-    throw createError({statusCode:403})
+  checkLocalRequest(event,['GET','PUT'])
   const input = event.method === 'PUT' ? change.safeParse(await readBody(event)) : null
   if (input && !input.success) throw createError({
     statusCode:422,

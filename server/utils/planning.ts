@@ -1,4 +1,5 @@
 import type { PoolClient } from 'pg'
+import { closePending, getAgenda } from './outcomes.ts'
 import { generateSessions } from './sessions.ts'
 import { z } from 'zod'
 import { draft, type State, type Planning, type Version } from '../../shared/draft.ts'
@@ -38,7 +39,11 @@ export async function reconcilePlanning(db:PoolClient, clock:()=>Date) {
     active = queued
     queued = null
   }
-  if (active) await generateSessions(db,calendar(active.snapshot,now).today)
+  if (active) {
+    const today = calendar(active.snapshot,now).today
+    await generateSessions(db,today)
+    await closePending(db,today,now)
+  }
   return {state,now,active,queued}
 }
 
@@ -82,7 +87,9 @@ export async function planningTransaction(db:PoolClient, input?:z.infer<typeof c
         revision=revision+1 WHERE singleton`,[state.plan])
       state.revision++
     }
-    const result = {...state,...await versions(db),now:now.toISOString()}
+    const current = await versions(db)
+    const agenda = await getAgenda(db,current.active,now)
+    const result = {...state,...current,agenda,now:now.toISOString()}
     await db.query('COMMIT')
     return result
   } catch (error) {

@@ -103,3 +103,52 @@ CREATE OR REPLACE TRIGGER protect_session BEFORE INSERT OR UPDATE OR DELETE ON s
 -- Existing Stage 1 drafts retain their content when first assigned an identity.
 ALTER TABLE planning ADD COLUMN IF NOT EXISTS draft_id uuid;
 UPDATE planning SET draft_id=gen_random_uuid() WHERE plan IS NOT NULL AND draft_id IS NULL;
+
+CREATE TABLE IF NOT EXISTS outcome_events (
+  session_id uuid NOT NULL REFERENCES sessions(id),
+  revision integer NOT NULL CHECK (revision > 0),
+  action text NOT NULL CHECK (action IN ('Completed','Partial','Excused','Undo','Missed')),
+  actual_minutes integer CHECK (actual_minutes BETWEEN 0 AND 1440),
+  reason text,
+  source text NOT NULL CHECK (source IN ('User','System')),
+  recorded_at timestamptz NOT NULL,
+  PRIMARY KEY (session_id, revision),
+  CHECK ((action='Undo') = (actual_minutes IS NULL)),
+  CHECK ((action='Missed') = (source='System')),
+  CHECK (action NOT IN ('Excused','Undo') OR coalesce(btrim(reason),'') <> ''),
+  CHECK (action NOT IN ('Excused','Missed') OR actual_minutes=0)
+);
+
+CREATE OR REPLACE VIEW session_state AS
+  SELECT s.*, coalesce(e.revision,0) AS revision,
+         coalesce(nullif(e.action,'Undo'),'Pending') AS outcome, e.actual_minutes
+  FROM sessions s
+  LEFT JOIN LATERAL (
+    SELECT revision, action, actual_minutes FROM outcome_events
+    WHERE session_id=s.id ORDER BY revision DESC LIMIT 1
+  ) e ON true;
+
+CREATE OR REPLACE FUNCTION protect_outcome() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE
+  prior record;
+BEGIN
+  IF TG_OP <> 'INSERT' THEN
+    RAISE EXCEPTION 'Outcome history is append-only';
+  END IF;
+  SELECT s.*, (NEW.recorded_at AT TIME ZONE (c.snapshot->>'zone'))::date AS local_day
+  INTO STRICT prior FROM session_state s JOIN constitutions c ON c.id=s.constitution_id
+  WHERE s.id=NEW.session_id;
+  IF NEW.revision <> prior.revision+1
+     OR (NEW.action='Undo') <> (prior.outcome<>'Pending')
+     OR (NEW.action='Missed' AND prior.scheduled_date >= prior.local_day)
+     OR (NEW.action<>'Missed' AND prior.scheduled_date <> prior.local_day)
+     OR (NEW.action='Completed' AND NEW.actual_minutes < prior.planned_minutes)
+     OR (NEW.action='Partial' AND NEW.actual_minutes NOT BETWEEN 1 AND prior.planned_minutes-1)
+  THEN
+    RAISE EXCEPTION 'Invalid outcome transition';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE OR REPLACE TRIGGER protect_outcome BEFORE INSERT OR UPDATE OR DELETE ON outcome_events
+  FOR EACH ROW EXECUTE FUNCTION protect_outcome();
