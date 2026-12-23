@@ -13,7 +13,7 @@ RAIL turns deliberately chosen weekly commitments into a finite daily agenda, pr
 - Product specification: v0.1
 - Status: Product decisions D1–D7 approved. T1–T12 approved.
 - Initial audience: one person
-- Implementation: Stage 3 · daily execution, history and corrections
+- Implementation: Stage 4 · weekly and department review
 
 ## Product documents
 

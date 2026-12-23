@@ -43,3 +43,9 @@ nav { display:flex; gap:16px }
 nav a { padding:8px 0; text-decoration:none; color:#586d65; border-bottom:2px solid transparent; font-size:15px }
 nav a[aria-current] { color:#17674f; border-color:currentColor; font-weight:600 }
 @media(max-width:360px) { header small { display:none } }
+@media (max-width:540px) {
+  header small { display:none }
+  header { justify-content:space-between }
+  nav { gap:12px }
+  nav a { font-size:14px }
+}

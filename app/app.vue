@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import type { Agenda, OutcomeCommand } from '../shared/agenda'
+import ReviewPanel from './components/ReviewPanel.vue'
+import type { Cycle } from '../shared/review'
 import SessionHistory from './components/SessionHistory.vue'
 import TodayAgenda from './components/TodayAgenda.vue'
 import WeekPreview from "./components/WeekPreview.vue"
@@ -10,15 +12,21 @@ import './style.css'
 const { data, error, refresh } = await useFetch<Planning>('/api/draft')
 const historyPanel = ref<InstanceType<typeof SessionHistory>>()
 watch(()=>data.value?.agenda,()=>historyPanel.value?.refresh())
-const todayView = ref(window.location.hash === '#today')
+const hash = ref(window.location.hash)
+const todayView = computed(()=>hash.value === '#today')
+const reviewView = computed(()=>hash.value === '#review')
+const reviewed = ref<Cycle|null>()
+const title = computed(()=>todayView.value ? 'Today' : reviewView.value ? 'Review' : 'Constitution')
 function navigate() {
   message.value = ''
-  todayView.value = window.location.hash === '#today'
+  reviewed.value = undefined
+  hash.value = window.location.hash
+  window.scrollTo(0,0)
   syncCalendar()
 }
 onMounted(()=>window.addEventListener('hashchange',navigate))
 onUnmounted(()=>window.removeEventListener('hashchange',navigate))
-useHead({title:()=>todayView.value ? 'Today · RAIL' : 'Constitution · RAIL'})
+useHead({title:()=>title.value + ' · RAIL'})
 const plan = computed(() => data.value?.plan)
 const busy = ref(false)
 const message = ref('')
@@ -70,7 +78,10 @@ async function syncCalendar() {
   deferred = false
   busy.value = true
   try { await refresh() }
-  finally { busy.value = false }
+  finally {
+    busy.value = false
+    if (deferred && !modal.value?.open) syncCalendar()
+  }
 }
 function closed() {
   if (deferred) syncCalendar()
@@ -194,7 +205,8 @@ function remove(i:number,j=-1) {
 <template>
   <header><strong><i></i> RAIL</strong><nav aria-label="Main">
     <a href="#today" :aria-current="todayView ? 'page' : undefined">Today</a>
-    <a href="#constitution" :aria-current="!todayView ? 'page' : undefined">Constitution</a>
+    <a href="#constitution" :aria-current="!todayView && !reviewView ? 'page' : undefined">Constitution</a>
+    <a href="#review" :aria-current="reviewView ? 'page' : undefined">Review</a>
   </nav><small>Local</small></header>
   <main>
     <p v-if="error" role="alert">Couldn’t load RAIL. Check the database and <button @click="refresh()">Retry</button></p>
@@ -204,6 +216,12 @@ function remove(i:number,j=-1) {
         <TodayAgenda :first="data.queued?.first" :agenda="data.agenda" :busy="busy"
         @record="record" @constitution="showConstitution"/>
         <SessionHistory v-if="data.agenda.date" ref="historyPanel" :date="data.agenda.date" @changed="syncCalendar"/>
+      </template>
+      <template v-else-if="reviewView">
+        <ReviewPanel :now="data.now" @cycle="reviewed=$event" @constitution="showConstitution"/>
+        <SessionHistory v-if="data.agenda.date && reviewed" :key="reviewed.start" ref="historyPanel"
+          :date="data.agenda.date" :initial-date="reviewed.first" :last-date="reviewed.end"
+          @changed="syncCalendar"/>
       </template>
       <template v-else>
       <p class="kicker">{{ plan || data.active || data.queued ? 'Weekly routine' : 'First setup' }}</p>

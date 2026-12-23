@@ -14,3 +14,7 @@ Stop Nuxt with Ctrl+C and use `docker compose stop db` to stop PostgreSQL. Keep 
 Run `npm test` for validation and calendar tests, `npm run test:db` with Docker running for isolated schema checks, and `npm run build` to compile the application. Each database test uses a temporary schema. Run `npm run test:browser` after building to exercise Chrome, Nitro and PostgreSQL together on a temporary loopback port. The draft is a singleton JSONB value. Committed snapshots use a separate table with a protection trigger. Restricted production roles are still pending.
 
 With Chrome installed and the dev server running, use `node tests/editor.mjs` for a desktop and narrow browser smoke test. It intercepts the draft API with synthetic data. For the full path use the production-build browser check above.
+
+## Weekly review
+
+Choose [Review](http://127.0.0.1:3210/#review) for the current cycle or select a past week. The current score includes dates through today and remains provisional. Empty cycles stay selectable. The fraction counts completed sessions over completed, partial and missed sessions. Pending and excused sessions are shown separately. Open Session history to correct a session within the selected cycle and recalculate the scores.

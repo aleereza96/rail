@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { History, HistorySession, Correction } from '../../shared/history'
 
-const props = defineProps<{ date:string, initialDate?:string }>()
+const props = defineProps<{ date:string, initialDate?:string, lastDate?:string }>()
 const emit = defineEmits<{ changed:[] }>()
 const panel = ref<HTMLDetailsElement>()
 const dialog = ref<HTMLDialogElement>()
-const day = ref(props.date)
+const through = computed(()=>props.lastDate && props.lastDate < props.date ? props.lastDate : props.date)
+const day = ref(through.value)
 const history = ref<History>()
 const first = ref(props.initialDate)
 const timestamp = computed(() => new Intl.DateTimeFormat('en-GB',{
@@ -28,8 +29,8 @@ async function refresh() {
   notice.value = ''
   history.value = undefined
   loading.value = false
-  if (!day.value || day.value > props.date || (first.value && day.value < first.value)) {
-    notice.value = 'Choose a date from your first activation through today.'
+  if (!day.value || day.value > through.value || (first.value && day.value < first.value)) {
+    notice.value = 'Choose a date within the available range.'
     return
   }
   loading.value = true
@@ -37,11 +38,11 @@ async function refresh() {
     const result = await $fetch<History>('/api/history',{query:{date:day.value}})
     if (request === token) {
       history.value = result
-      first.value = result.first ?? first.value
+      first.value = props.initialDate ?? result.first ?? first.value
     }
   } catch (err:any) {
     if (request === token) notice.value = err.statusCode === 422
-      ? 'Choose a date from your first activation through today.'
+      ? 'Choose a date within the available range.'
       : 'Could not load session history. Try refreshing.'
   } finally {
     if (request === token) loading.value = false
@@ -49,7 +50,7 @@ async function refresh() {
 }
 defineExpose({refresh})
 watch(day,refresh)
-watch(() => props.date, (date, previous) => {
+watch(through, (date, previous) => {
   if (day.value === previous && !dialog.value?.open && !saving.value) day.value = date
   else refresh()
 })
@@ -103,7 +104,7 @@ async function save() {
     <summary>Session history</summary>
     <div class="bar">
       <label>History date
-        <input v-model="day" type="date" required :min="first" :max="date">
+        <input v-model="day" type="date" required :min="first" :max="through">
       </label>
       <button :disabled="loading || saving" @click="refresh">Refresh history</button>
     </div>
