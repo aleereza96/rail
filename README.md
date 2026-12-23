@@ -13,7 +13,7 @@ RAIL turns deliberately chosen weekly commitments into a finite daily agenda, pr
 - Product specification: v0.1
 - Status: Product decisions D1–D7 approved. T1–T12 approved.
 - Initial audience: one person
-- Implementation: Stage 1 · local setup and drafting
+- Implementation: Stage 2 · commitment, rollover and session generation
 
 ## Product documents
 
@@ -61,4 +61,4 @@ Keep one source for each responsibility. Do not build or duplicate multiple back
 
 ## Next step
 
-The [seven approved decisions](planning/REVIEW.md) are reflected in the specification. Follow the [technical design](planning/DESIGN.md) and [implementation roadmap](planning/ROADMAP.md). Start with local onboarding and draft editing.
+The [seven approved decisions](planning/REVIEW.md) are reflected in the specification. Follow the [technical design](planning/DESIGN.md) and [implementation roadmap](planning/ROADMAP.md). See [local setup](LOCAL.md) and the [Stage 2 acceptance record](planning/STAGE-2.md).

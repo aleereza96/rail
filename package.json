@@ -7,7 +7,8 @@
     "build": "nuxt build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "db": "node scripts/database.mjs",
-    "test:db": "node --experimental-strip-types --test tests/postgres.integration.ts"
+    "test:db": "node --experimental-strip-types --test tests/*.integration.ts",
+    "test:browser": "node tests/commitment.mjs"
   },
   "dependencies": {
     "nuxt": "^4.5.2",

@@ -18,7 +18,7 @@ export const draft = z.object({
 }).refine(d => new Set(d.departments.map(x => x.name.toLowerCase())).size === d.departments.length,
   'Department names must be unique.').refine(d => {
     const ids = d.departments.flatMap(x => [x.id, ...x.obligations.map(y => y.id)])
-    return ids.length === new Set(ids).size
+    return ids.length === new Set(ids.map(id => id.toLowerCase())).size
   }, 'Duplicate item identifier.')
 export type Draft = z.infer<typeof draft>
 export type Department = Draft['departments'][number]
@@ -31,3 +31,6 @@ export function cycleStart(instant: Date, zone: string, start: number) {
   local.setUTCDate(local.getUTCDate() - (local.getUTCDay() - start + 7) % 7)
   return local.toISOString().slice(0,10)
 }
+
+export type Version = { id:string, snapshot:Draft, first:string }
+export type Planning = State & { active:Version|null, queued:Version|null, now:string }

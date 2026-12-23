@@ -1,6 +1,6 @@
 # Working on RAIL v0.1
 
-**T1–T12 approved.** Start Stage 1 locally on loopback. Private hosting and verified iPhone access are required before the pilot. Keep the development server and database private. Follow the Stage 5 access checks before using personal data remotely.
+**T1–T12 approved.** Develop locally on loopback. Private hosting and verified iPhone access are required before the pilot. Keep the development server and database private. Follow the Stage 5 access checks before using personal data remotely.
 
 ## Sources of truth
 
@@ -10,7 +10,7 @@ Start with the [approved product decisions](planning/REVIEW.md), [approved techn
 
 ## Implementation
 
-- Trace each change to MVP criteria and include tests for the affected behavior. Report checks run and any gaps. Use `npm test`, `npm run test:db` with the local Docker database, and `npm run build`. See [local setup](LOCAL.md).
+- Trace each change to MVP criteria and include tests for the affected behavior. Report checks run and any gaps. Use `npm test`, `npm run test:db` with the local Docker database, `npm run build` and `npm run test:browser` with Chrome. See [local setup](LOCAL.md).
 - Keep one user and three primary views. Check MVP non-goals before adding dependencies, screens or automation.
 - Enforce transitions at the service and persistence boundaries. Keep committed content immutable, history append-only and reports derived. Never carry missed work forward.
 - Test date-sensitive changes with a controlled clock in the configured zone. Include repeat requests, stale tabs and missed dates.

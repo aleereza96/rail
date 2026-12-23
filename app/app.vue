@@ -1,8 +1,10 @@
 <script setup lang="ts">
-import { draft, days, type State, type Draft, type Obligation } from '../shared/draft'
+import WeekPreview from "./components/WeekPreview.vue"
+import { draft, days, type Planning, type Draft, type Obligation } from '../shared/draft'
+import { addDays, calendar } from '../shared/week'
 import './style.css'
 
-const { data, error, refresh } = await useFetch<State>('/api/draft')
+const { data, error, refresh } = await useFetch<Planning>('/api/draft')
 const plan = computed(() => data.value?.plan)
 const busy = ref(false)
 const message = ref('')
@@ -17,6 +19,53 @@ const start = ref(plan.value?.start ?? 6)
 const ordered = computed(() => days.map((_,i) => (i + (plan.value?.start ?? 6)) % 7))
 const empty = ():Obligation => ({id:crypto.randomUUID(),name:'',minutes:30,weekdays:[]})
 const item = ref(empty())
+
+const activeCycle = computed(() => {
+  const active = data.value?.active
+  if (!active) return ''
+  const { start, next } = calendar(active.snapshot, new Date(data.value!.now))
+  return (start < active.first ? active.first : start) + ' – ' + addDays(next,-1)
+})
+
+// Use the server instant and configured zone even when the browser travels.
+// Find the first instant on tomorrow's calendar date, including short/long days.
+let timer: ReturnType<typeof setTimeout>
+let deferred = false
+watch(data, state => {
+  clearTimeout(timer)
+  const settings = state?.active?.snapshot ?? state?.queued?.snapshot ?? state?.plan
+  if (!settings || !state) return
+  const formatter = new Intl.DateTimeFormat('sv-SE',{timeZone:settings.zone})
+  const instant = Date.parse(state.now)
+  const today = formatter.format(instant)
+  let lo = 0, hi = 48 * 60 * 60 * 1000
+  while (hi - lo > 250) {
+    const mid = Math.floor((lo+hi)/2)
+    if (formatter.format(instant+mid) === today) lo = mid
+    else hi = mid
+  }
+  timer = setTimeout(syncCalendar,hi)
+}, {immediate:true})
+
+async function syncCalendar() {
+  // Do not rebase an open form onto another tab's revision.
+  if (busy.value || modal.value?.open) {
+    deferred = true
+    return
+  }
+  deferred = false
+  busy.value = true
+  try { await refresh() }
+  finally { busy.value = false }
+}
+function closed() {
+  if (deferred) syncCalendar()
+}
+onMounted(() => window.addEventListener('focus',syncCalendar))
+onUnmounted(() => {
+  window.removeEventListener('focus',syncCalendar)
+  clearTimeout(timer)
+})
 
 function open(kind:string, i=-1, j=-1) {
   mode.value = kind
@@ -40,16 +89,35 @@ async function save(next:Draft, confirmedRemoval?:string) {
     message.value = parsed.error.issues[0]!.message
     return
   }
+  return write({plan:parsed.data,confirmedRemoval})
+}
+function commit(first:string) {
+  if (window.confirm('Commit this constitution for '+first+'? Once active, it stays locked for the cycle.'))
+    write({action:'commit',first,confirmed:true})
+}
+function withdraw() {
+  if (window.confirm('Withdraw this queued constitution and return it to a draft?'))
+    write({action:'withdraw',confirmed:true})
+}
+async function write(body:Record<string,unknown>) {
+  if (busy.value || !data.value) return
   busy.value = true
   message.value = ''
   try {
-    data.value = await $fetch<State>('/api/draft', {
-      method:'PUT', body:{revision:data.value.revision,plan:parsed.data,confirmedRemoval}
+    data.value = await $fetch<Planning>('/api/draft', {
+      method:'PUT', body:{revision:data.value.revision,...body}
     })
     modal.value?.close()
   } catch (err:any) {
-    message.value = err.statusCode === 409 ? 'Another tab saved changes. Reload before editing.' : 'Save could not be confirmed. Reload to check your draft.'
-  } finally { busy.value = false }
+    modal.value?.close()
+    await refresh()
+    message.value = err.statusCode === 409
+      ? 'The draft or activation date changed. Your request was rejected. Review the latest plan before retrying.'
+      : 'Save could not be confirmed. Check the latest plan before retrying.'
+  } finally {
+    busy.value = false
+    if (deferred && !modal.value?.open) syncCalendar()
+  }
 }
 function submit() {
   const next = copy()
@@ -91,24 +159,39 @@ function remove(i:number,j=-1) {
 </script>
 
 <template>
-  <header><strong><i></i> RAIL</strong><span>Constitution</span><small>Local draft</small></header>
+  <header><strong><i></i> RAIL</strong><span>Constitution</span><small>Local</small></header>
   <main>
     <p v-if="error" role="alert">Couldn’t load your draft. Check the database and <button @click="refresh()">Retry</button></p>
     <template v-else-if="data">
-      <p class="kicker">{{ plan ? 'Weekly routine' : 'First setup' }}</p>
-      <h1>{{ plan ? 'Constitution' : 'Set your week' }}</h1>
+      <p class="kicker">{{ plan || data.active || data.queued ? 'Weekly routine' : 'First setup' }}</p>
+      <h1>{{ plan || data.active || data.queued ? 'Constitution' : 'Set your week' }}</h1>
       <p v-if="message && !modal?.open" role="alert">{{ message }}</p>
-      <fieldset :disabled="busy" v-if="!plan">
+      <article v-for="version in [data.active,data.queued].filter(Boolean)" :key="version!.id">
+        <h2>{{ version === data.active ? 'Active' : 'Queued' }} · from {{ version!.first }}</h2>
+        <p v-if="version === data.active">Current cycle · {{ activeCycle }}</p>
+        <small>{{ days[version!.snapshot.start] }} start · {{ version!.snapshot.zone }} · Read only</small>
+        <section v-for="dep in version!.snapshot.departments" :key="dep.id" class="section">
+          <h3>{{ dep.name }}</h3>
+          <div v-for="ob in dep.obligations" :key="ob.id" class="bar task">
+            <span>{{ ob.name }} · {{ ob.minutes }} min</span>
+            <small>{{ ob.weekdays.map(d=>days[d]?.slice(0,3)).join(' · ') }}</small>
+          </div>
+        </section>
+        <button v-if="version === data.queued" :disabled="busy" @click="withdraw">Withdraw commitment</button>
+        <button v-else-if="!plan && !data.queued" class="primary" :disabled="busy" @click="write({action:'clone'})">Create next draft</button>
+      </article>
+      <fieldset :disabled="busy" v-if="!plan && !data.active && !data.queued">
         <p>Choose when your week begins and which time zone defines your day.</p>
         <form @submit.prevent="save(copy())">
           <CalendarFields v-model:zone="zone" v-model:start="start"/>
           <button class="primary">Confirm and create draft →</button>
         </form>
       </fieldset>
-      <fieldset v-else :disabled="busy">
+      <fieldset v-else-if="plan" :disabled="busy">
+        <h2 v-if="data.active" class="section">Next draft</h2>
         <div class="bar">
           <span>{{ days[plan.start] }} start · {{ plan.zone }}</span>
-          <button @click="open('Calendar settings')">Edit settings</button>
+          <button v-if="!data.active" @click="open('Calendar settings')">Edit settings</button>
         </div>
         <div class="bar section">
           <h2>Departments</h2>
@@ -136,9 +219,11 @@ function remove(i:number,j=-1) {
           </div>
           <button @click="open('Add obligation',i)">+ Add obligation</button>
         </article>
+        <WeekPreview v-if="data.now && plan.departments.some(d=>d.obligations.length)" :plan="plan"
+          :now="data.now" :replacement="!!data.active" @commit="commit"/>
       </fieldset>
     </template>
-    <dialog ref="modal" aria-labelledby="title" @cancel="busy && $event.preventDefault()" @close="message=''">
+    <dialog ref="modal" aria-labelledby="title" @cancel="busy ? $event.preventDefault() : message=''" @close="closed">
       <form @submit.prevent="submit">
         <h2 id="title">{{ mode }}</h2>
         <CalendarFields v-if="mode==='Calendar settings'" v-model:zone="zone" v-model:start="start"/>
@@ -150,9 +235,9 @@ function remove(i:number,j=-1) {
             <div class="week"><label v-for="d in ordered" :key="d"><input type="checkbox" v-model="item.weekdays" :value="d">{{ days[d]?.slice(0,3) }}</label></div>
           </fieldset>
         </template>
-        <p v-if="message" role="alert">{{ message }}</p>
+        <p v-if="message && modal?.open" role="alert">{{ message }}</p>
         <div class="bar">
-          <button type="button" :disabled="busy" @click="modal?.close()">Cancel</button>
+          <button type="button" :disabled="busy" @click="message=''; modal?.close()">Cancel</button>
           <button class="primary" :disabled="busy">Save</button>
         </div>
       </form>
