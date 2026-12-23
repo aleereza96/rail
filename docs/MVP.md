@@ -75,7 +75,7 @@ Provide a simple report by weekly cycle and department.
 - **AC-29:** Required data survives refresh and restart. Failed writes are surfaced explicitly; no interface indicates completion or commitment unless the authoritative write succeeds.
 - **AC-30:** Local time zone and week start are explicit during onboarding and locked while queued. Withdrawal unlocks them only before first activation. After first activation both stay fixed. All date boundary calculations follow the configured zone and do not drift with travel or daylight-saving changes.
 - **AC-31:** The app handles historical date reconciliation after absence; repeated reconciliation is idempotent. A past missed automatic outcome is recorded once, unless explicitly corrected by the user.
-- **AC-32:** If hosted beyond the local device, personal routines and exception notes are available only to the authorized user. No public account registration is required. Notes are never displayed in public dashboards, logs or notifications.
+- **AC-32:** For the privately hosted pilot, personal routines and exception notes are available only to the authorized user. No public account registration is required. Notes are never displayed in public dashboards, logs or notifications.
 - **AC-33:** Before release, a documented backup and restore procedure is tested with a sample constitution, sessions and corrected records. A failed restore must not overwrite the active dataset.
 
 ## Explicit non-goals
@@ -97,6 +97,7 @@ The following are not part of v0.1:
 2. Complete a manual end-to-end flow: draft → commit → daily outcomes and excuse → review → next-cycle revision.
 3. Verify that no active baseline can be accidentally altered and no missed session carries debt forward.
 4. Verify mobile and desktop daily-flow usability, persistence and a recovery path for data.
-5. Begin the four-week user pilot. Quantitative adherence targets are indicators for iteration, not release gates requiring the user to meet a prescribed lifestyle.
+5. Verify private HTTPS access on the owner’s iPhone in Safari and deny unauthorized reads and writes before the pilot.
+6. Begin the four-week user pilot. Quantitative adherence targets are indicators for iteration, not release gates requiring the user to meet a prescribed lifestyle.
 
 Anything that fails these criteria must be fixed or explicitly accepted as a spec change before release. Defer features that do not support the five core capabilities.

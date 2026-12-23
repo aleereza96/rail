@@ -1,12 +1,27 @@
-# Minimal technical design · proposed
+# Minimal technical design · approved
 
-The [product decisions](REVIEW.md) are approved. The delivery model, persistence strategy and [roadmap](ROADMAP.md) await technical approval.
+The [product decisions](REVIEW.md) are approved. The owner approved all twelve technical decisions.
+
+| ID | Decision |
+| --- | --- |
+| T1 | Modular monolith |
+| T2 | Nuxt, TypeScript and Nitro |
+| T3 | PostgreSQL |
+| T4 | Immutable committed snapshots |
+| T5 | Append-only outcome history |
+| T6 | Generate sessions through today |
+| T7 | Reconcile on request |
+| T8 | Transactions, constraints and revision checks |
+| T9 | Calculate reports from current outcomes |
+| T10 | Develop locally, then host privately for iPhone access before the pilot |
+| T11 | Encrypted backups and tested restoration |
+| T12 | Five-stage [roadmap](ROADMAP.md) |
 
 ## Delivery and trust boundary
 
 Use a single Nuxt + TypeScript application with Nitro routes and one PostgreSQL database. The responsive browser client renders Today, Constitution (including setup) and Review. One server owns validation, calendar calculations and writes. PostgreSQL supplies transactions, uniqueness and recovery. This costs a local database installation but avoids separate sync logic across tabs. Defer workers, offline writes, PWA packaging and external integrations.
 
-Propose local delivery on a trusted single-user device first. Bind app and database to loopback, restrict database credentials to the owner, allow only expected hosts and reject cross-origin writes. Use private, noncached responses and omit bodies, notes and sensitive parameters from logs and errors. Local delivery limits phone use to viewport testing. If actual phone access is required for the pilot, move private hosting into scope before that pilot. Require TLS and a single allowlisted identity through an authenticated proxy with no direct backend access. Test unauthorized reads and writes before storing personal data.
+Develop locally on a trusted single-user device first. Bind app and database to loopback, restrict database credentials to the owner, allow only expected hosts and reject cross-origin writes. Use private, noncached responses and omit bodies, notes and sensitive parameters from logs and errors. Stage 5 requires a private production deployment for iPhone Safari before the pilot. Keep PostgreSQL private. Never expose the development server. Require TLS and a single allowlisted identity through an authenticated proxy with no direct backend access. Test unauthorized reads and writes before storing personal data.
 
 ## Storage and service boundaries
 

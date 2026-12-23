@@ -1,6 +1,6 @@
 # Approved product decisions · RAIL v0.1
 
-The owner approved D1–D7, including today-only exceptions and audited same-day undo. The issues below describe the original wording. The [domain](../docs/DOMAIN.md) and [MVP](../docs/MVP.md) now incorporate the decisions. Technical design approval remains separate.
+The owner approved D1–D7, including today-only exceptions and audited same-day undo. The issues below describe the original wording. The [domain](../docs/DOMAIN.md) and [MVP](../docs/MVP.md) now incorporate the decisions. The owner also approved [T1–T12](DESIGN.md).
 
 | ID | Original issue | Approved decision and observable result |
 | --- | --- | --- |
@@ -12,4 +12,4 @@ The owner approved D1–D7, including today-only exceptions and audited same-day
 | D6 | AC-14 asks Today to distinguish Missed, but Domain §3 forbids Missed today. | Use shared outcome labels, show zero missed today and expose closed dates in Review. Never offer a same-day Missed button. |
 | D7 | Domain §4 specifies nearest integer without a tie rule. | Round positive halves up. One completion in eight qualifying sessions displays 13% alongside 1/8. |
 
-The roadmap treats the 14-day manual trial in Product §7 as research. The four-week product pilot starts after the MVP checks. Neither the illustrative routine nor the 80% target becomes a product rule.
+The roadmap treats the 14-day manual trial in Product §7 as research. The four-week product pilot starts after the MVP checks and private iPhone access verification. Neither the illustrative routine nor the 80% target becomes a product rule.

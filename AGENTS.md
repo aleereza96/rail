@@ -1,14 +1,14 @@
 # Working on RAIL v0.1
 
-**Design approval pending.** Until the owner explicitly approves the technical design, limit work to specification review and planning. Do not scaffold the app, install project dependencies, create migrations, provision infrastructure or start integrations. Publishing this proposal does not constitute approval.
+**T1–T12 approved.** Start Stage 1 locally on loopback. Private hosting and verified iPhone access are required before the pilot. Keep the development server and database private. Follow the Stage 5 access checks before using personal data remotely.
 
 ## Sources of truth
 
-Read [README](README.md), then [Product](docs/PRODUCT.md), [Principles](docs/PRINCIPLES.md), [MVP](docs/MVP.md) and [Domain](docs/DOMAIN.md) in order. Principles constrain every decision. MVP defines scope and acceptance. Domain defines precise behavior. The README stack is advisory and the example routine is illustrative.
+Read [README](README.md), then [Product](docs/PRODUCT.md), [Principles](docs/PRINCIPLES.md), [MVP](docs/MVP.md) and [Domain](docs/DOMAIN.md) in order. Principles constrain every decision. MVP defines scope and acceptance. Domain defines precise behavior. The technical design governs implementation. The example routine is illustrative.
 
-Start with the [approved product decisions](planning/REVIEW.md), [technical proposal](planning/DESIGN.md) and [roadmap](planning/ROADMAP.md). D1–D7 are settled, including today-only exceptions and audited same-day undo. Design and roadmap remain proposals. Surface new conflicts with document sections, affected ACs and a concrete example. Never silently change the specification.
+Start with the [approved product decisions](planning/REVIEW.md), [approved technical design](planning/DESIGN.md) and [roadmap](planning/ROADMAP.md). D1–D7 are settled, including today-only exceptions and audited same-day undo. Surface new conflicts with document sections, affected ACs and a concrete example. Never silently change the specification.
 
-## After approval
+## Implementation
 
 - Trace each change to MVP criteria and include tests for the affected behavior. Report checks run and any gaps. No build or test commands exist yet.
 - Keep one user and three primary views. Check MVP non-goals before adding dependencies, screens or automation.

@@ -11,9 +11,9 @@ RAIL turns deliberately chosen weekly commitments into a finite daily agenda, pr
 ## Status
 
 - Product specification: v0.1
-- Status: Product decisions D1–D7 approved. Technical design pending approval.
+- Status: Product decisions D1–D7 approved. T1–T12 approved.
 - Initial audience: one person
-- Implementation: not started
+- Implementation: Stage 1 · local setup and drafting
 
 ## Product documents
 
@@ -32,18 +32,18 @@ Read in that order. The domain document defines the precise semantics of the MVP
 2. Commit to a weekly cycle.
 3. Open Today and execute the obligations already assigned to that date.
 4. Record outcomes; use explicit exceptions when genuinely needed.
-5. Review the week's adherence and revise the next cycle if necessary.
+5. Follow the week's adherence and revise the next cycle if necessary.
 
 RAIL is valuable only if this loop is simpler than maintaining it manually.
 
-## Proposed technical direction (not a binding implementation spec)
+## Approved technical direction
 
-- Nuxt + TypeScript; responsive web app, with Nuxt/Nitro server routes if a server is needed.
+- Nuxt + TypeScript; responsive web app, with Nuxt/Nitro server routes for server operations.
 - PostgreSQL for durable persistence.
 - Modular monolith; one user initially, no public signup or multi-tenancy.
 - Installable PWA as a later delivery improvement if it does not delay the core workflow.
 
-Version choices, hosting, authentication mechanism and schema implementation belong to a subsequent technical specification. If hosted remotely, require access control and secure transport before storing personal data.
+Develop locally. Private hosting with TLS, single-user authentication and verified iPhone Safari access is required before the pilot.
 
 ## RAIL Zero — manual prototype
 
@@ -61,4 +61,4 @@ Keep one source for each responsibility. Do not build or duplicate multiple back
 
 ## Next step
 
-The [seven approved decisions](planning/REVIEW.md) are reflected in the specification. Review the [technical design](planning/DESIGN.md) and [implementation roadmap](planning/ROADMAP.md). Implementation awaits explicit design approval.
+The [seven approved decisions](planning/REVIEW.md) are reflected in the specification. Follow the [technical design](planning/DESIGN.md) and [implementation roadmap](planning/ROADMAP.md). Start with local onboarding and draft editing.
