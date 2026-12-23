@@ -65,8 +65,8 @@ Days are date-based, with no fixed start time in this release. The displayed age
 
 - Show local date, remaining commitments and minutes planned.
 - Present the next pending session using the constitution's order.
-- Allow recording an outcome for any session; order is guidance, not a mandatory queue.
-- Make partial completion and explicit exceptions available.
+- Allow recording an outcome for any of today's pending sessions; order is guidance, not a mandatory queue.
+- Allow partial completion and explicit exceptions today. Let the user undo a mistaken recording today with a reason and visible history.
 - Show finished outcomes rather than deleting them.
 
 A session is not a timer. The user can work in LockedIn or elsewhere and return to RAIL to record the outcome.
@@ -75,13 +75,13 @@ A session is not a timer. The user can work in LockedIn or elsewhere and return 
 
 - Show the active read-only routine and its cycle dates.
 - Allow department and obligation editing in a separate draft.
-- Preview the generated weekly workload before committing.
+- Preview the full weekly workload and any shortened first cycle separately. Lock calendar settings while queued and permanently after first activation.
 - Make activation dates explicit and confirm commitment.
 - Allow the next draft to be prepared during the week without modifying current commitments.
 
 ### Review
 
-- Show completion, partial, missed and excused counts for a selected cycle.
+- Include every activated cycle, even one with zero sessions. Show planned, pending, completed, partial, missed and excused counts.
 - Show the overall and per-department adherence defined in the domain model.
 - Compare actual recorded outcomes with the committed baseline.
 - Use that evidence to adjust the next draft, not retroactively change history.

@@ -11,7 +11,7 @@ RAIL turns deliberately chosen weekly commitments into a finite daily agenda, pr
 ## Status
 
 - Product specification: v0.1
-- Status: proposed, ready for product review
+- Status: Product decisions D1–D7 approved. Technical design pending approval.
 - Initial audience: one person
 - Implementation: not started
 
@@ -61,4 +61,4 @@ Keep one source for each responsibility. Do not build or duplicate multiple back
 
 ## Next step
 
-Review and approve the five documents, then produce a technical design and implementation plan traced to the MVP acceptance criteria. No application code, infrastructure, integration or repository initialization is included in this specification.
+The [seven approved decisions](planning/REVIEW.md) are reflected in the specification. Review the [technical design](planning/DESIGN.md) and [implementation roadmap](planning/ROADMAP.md). Implementation awaits explicit design approval.

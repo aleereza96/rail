@@ -5,11 +5,11 @@ Logical product model; not a database schema. Field names and implementation det
 ## 1. Time and cycles
 
 - A cycle is seven consecutive local calendar dates beginning on the user's configured week-start day. Onboarding proposes Saturday and the user's chosen time zone (e.g. Asia/Tehran). Confirm both explicitly.
-- Use a named IANA time zone, not a fixed UTC offset. In v0.1, week-start and zone remain fixed after first activation to avoid rewriting historical boundaries. A change requires a future product policy, not a silent reinterpretation.
+- Use a named IANA time zone, not a fixed UTC offset. In v0.1, week-start and zone are locked while queued and remain fixed after first activation to avoid rewriting historical boundaries. A change requires a future product policy, not a silent reinterpretation.
 - Dates and weekday membership are determined in that zone, independently of the browser's current zone. Audit timestamps are instants.
-- The first constitution can start today, producing a shortened initial cycle up to the next boundary, or start on that boundary. Never generate obligations for dates before first activation.
+- The first constitution can start today, producing a shortened initial cycle up to the next boundary, or start on that boundary. Use the configured boundary on or before activation as cycle_start. Clip the first visible range to effective_from. Never generate obligations before activation. On a boundary, the next boundary is seven calendar days later.
 - Subsequent cycles start at the configured boundary and end just before the next one. The preceding version continues unchanged if no replacement was committed.
-- Future committed sessions may be derived or persisted, but only dates up to and including today appear in the settled/to-date counts; future sessions are excluded from current adherence. Use the full cycle's projected workload in the Constitution preview.
+- Future committed sessions may be derived or persisted, but only dates up to and including today appear in the settled/to-date counts; future sessions are excluded from current adherence. Preview and validate all seven recurring weekdays even for a shortened start. Show the shortened range and totals separately.
 - Date transitions use calendar-day arithmetic, not fixed 24-hour intervals. Reconcile closed dates before reading or mutating state; a background job is optional.
 - No automatic rescheduling after midnight.
 
@@ -36,7 +36,7 @@ A constitution version may be used for many cycles. Cycle is a derived date rang
 | committed_at | Confirmation timestamp |
 | departments | Ordered collection of department snapshots |
 
-A new draft clones an active version by value; never mutates the version already in use. Version identity, effective boundary and committed contents are immutable after commitment, except the system may close an active version's effective interval when a successor activates. Withdrawing a queued version before activation returns its contents to a draft and retains an audit of the withdrawal.
+A new draft clones an active version by value; never mutates the version already in use. Version identity, effective boundary and committed contents are immutable after commitment, except the system may close an active version's effective interval when a successor activates. Withdrawing a queued version before activation copies its contents to a new draft identity and retains the withdrawn snapshot and withdrawal event. Settings unlock only if no version has ever activated.
 
 ### Department
 
@@ -78,31 +78,31 @@ The committed plan must not place more than 1440 nominal planned minutes on any 
 
 Unique occurrence key: (constitution_id, obligation_id, date). Exactly one constitution applies to any date. Sessions only exist on valid scheduled dates while that constitution applies; an inactive or withdrawn future version must not supply execution sessions.
 
-A session's state is derived from its Record: pending if no outcome exists, otherwise its latest outcome. The system creates a missed outcome once the date closes without a record. No live timer, session-start transition or work verification is required.
+A session's state is derived from its Record: Pending if there are no events or the latest event is Undo, otherwise the latest outcome. At close, every still-pending session becomes Missed exactly once, including after undo. No live timer, session-start transition or work verification is required.
 
 ### Record
 
 | Logical field | Meaning |
 | --- | --- |
-| session_id | One outcome record per session |
+| session_id | At most one current outcome per session |
 | outcome | Completed, Partial, Missed or Excused |
 | actual_minutes | Reported whole minutes, conditional on outcome |
 | reason | Required for Excused; optional otherwise |
 | recorded_at | Timestamp the outcome was declared or reconciled |
 | source | User or System |
-| history | Append-only list of prior outcomes and correction events |
+| history | Append-only list of declarations, corrections, automatic misses and undo events |
 
 Outcome values:
 
 | State/outcome | Semantics | Minutes rule |
 | --- | --- | --- |
-| Pending | Scheduled and no outcome yet | No record |
+| Pending | Scheduled with no current outcome | No current minutes |
 | Completed | User reports meeting or exceeding planned duration | actual >= planned |
 | Partial | User reports doing some work but not meeting duration | 0 < actual < planned |
 | Missed | No qualifying work reported; generated after date closes | actual = 0 |
 | Excused | User deliberately makes an exception; commitment not fully met | actual = 0; non-empty reason |
 
-Actual minutes must be whole numbers between 0 and 1440. To represent partial work use Partial, not Excused; a partially completed obligation is not automatically excused. A user may correct a Missed record if they actually worked and forgot to log it. Corrections preserve previous values, author/source, timestamp and correction reason; an Excused outcome additionally needs its exception reason. Histories do not change the metric beyond the latest outcome.
+Actual minutes must be whole numbers between 0 and 1440. To represent partial work use Partial, not Excused; a partially completed obligation is not automatically excused. A user may correct a Missed record if they actually worked and forgot to log it. Corrections preserve previous values, author/source, timestamp and correction reason; an Excused outcome additionally needs its exception reason. Only current state counts toward the metric.
 
 ## 3. Lifecycle
 
@@ -131,14 +131,21 @@ stateDiagram-v2
   Pending --> Completed: declare
   Pending --> Partial: declare
   Pending --> Excused: confirm reason
+  Completed --> Pending: audited same-day undo
+  Partial --> Pending: audited same-day undo
+  Excused --> Pending: audited same-day undo
   Pending --> Missed: local date closed
 ```
 
-Each terminal outcome may be corrected to another terminal outcome by the user, with a reason and retained history. Corrections never return a past session to Pending. Missed can only be assigned after the session date closes; a current-day session can remain pending until that boundary. No future or out-of-date pending occurrence can be marked complete early. If the date closed before a late report, first reconcile Missed, then apply an explicit correction.
+Only today's pending sessions accept declarations or confirmed excuses. Future sessions are preview only. Users may correct a recorded outcome or its values, including minutes without changing the outcome, with a reason and retained history. Corrections to Excused require an exception reason as well.
+
+Undo recording is a distinct action for today's Completed, Partial or Excused sessions only. Append the user, timestamp and reason, preserve all earlier events and clear the current outcome. Restore Pending, its full planned minutes and its original position. Recompute counts and adherence immediately. The user may record again. Eligibility follows the scheduled date in the configured zone, even when a past outcome was corrected today.
+
+Corrections never return a past session to Pending. Missed can only be assigned after the session date closes; a current-day session can remain pending until that boundary. No future or out-of-date pending occurrence can be marked complete early. If the date closed before a late report, first reconcile Missed, then apply an explicit correction.
 
 ## 4. Reporting
 
-Define counts for a selected cycle as of the current local date. For past cycles include all dates. For the current cycle, include sessions from the first applicable date through today. Future dates of the current cycle appear only in the full-cycle planned preview. Let:
+Offer every cycle covered by an activated version through today, even with zero sessions. Before activation there is no cycle to review. Define counts for a selected cycle as of the current local date. For past cycles include all dates. For the current cycle, include sessions from the first applicable date through today. Future dates of the current cycle appear only in the full-cycle planned preview. Let:
 
 - C = completed sessions
 - P = partial sessions
@@ -155,7 +162,7 @@ Full-session adherence:
 adherence = C / (C + P + M) × 100%
 ```
 
-Display whole percentages rounded to the nearest integer, with the numerator and denominator shown. If the denominator is zero, report "Not enough recorded sessions".
+Display whole percentages rounded to the nearest integer (half up, so 1/8 displays 13%), with the numerator and denominator shown. If the denominator is zero, report "Not enough recorded sessions".
 
 This intentionally credits full sessions only, not minutes or partial effort. Partial outcomes are visible separately. Excused and pending sessions are excluded from the denominator, not treated as successful. Display E and U explicitly to reveal exemptions and unfinished obligations. The current cycle is provisional until its last date closes. A past-cycle correction can update settled results, with the audit retained.
 
@@ -171,7 +178,7 @@ Pending planned minutes in Today = sum of baseline planned_minutes across Pendin
 2. At most one active constitution applies to any local date; queued versions apply only once activated.
 3. A committed snapshot cannot be modified through draft operations, normal session actions or rollovers.
 4. Session generation and date reconciliation are deterministic and idempotent; concurrent writes must respect uniqueness and transition constraints.
-5. A session has at most one current record, with audit history for corrections. Automatically missed records must not overwrite existing or corrected outcomes.
+5. A session has at most one current record, with audit history for corrections and undo. Automatically missed records must not overwrite existing or corrected outcomes.
 6. Dates, planned durations and baseline labels never change through outcome corrections.
 7. An excused or partial session does not create a replacement occurrence. No automatic debt exists.
 8. Reports are derived from baseline plus latest records, not independently editable counters.

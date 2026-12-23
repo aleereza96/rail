@@ -8,7 +8,7 @@ Planning and execution are different modes. The user can freely edit a future dr
 
 ## P2. Commitments are protected, not absolute
 
-Commitment protection means ordinary edits do not rewrite an active cycle. The user may make a session-specific exception at any time. An exception records a brief reason and a timestamp while preserving the original obligation. No external approval, cooldown, passcode or penalty is required.
+Commitment protection means ordinary edits do not rewrite an active cycle. The user may excuse any pending session on its scheduled local date. Future sessions are preview only. Past outcomes require an explicit correction. An exception records a brief reason and a timestamp while preserving the original obligation. No external approval, cooldown, passcode or penalty is required.
 
 The user is always in control. Urgent needs, health, sleep, essential responsibilities and unexpected events take precedence over a scheduled session. RAIL is voluntary and must never obstruct leaving the app, emergency communications or access to essential resources.
 
@@ -46,7 +46,7 @@ There is no gamification, reward currency, competitive ranking, AI planner or co
 
 ## P9. Preserve a truthful record
 
-Do not silently erase failures or retroactively modify the committed baseline. Allow explicit self-report corrections, including forgotten entries, and retain an audit of what changed. Review must show all outcomes and distinguish provisional results from settled results.
+Do not silently erase failures or retroactively modify the committed baseline. Allow explicit self-report corrections, including forgotten entries, and retain an audit of what changed. An audited undo may reopen a mistaken recording only on its scheduled local date. Review must show all outcomes and distinguish provisional results from settled results.
 
 ## P10. Govern the system itself
 

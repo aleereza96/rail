@@ -6,7 +6,7 @@
 
 Read [README](README.md), then [Product](docs/PRODUCT.md), [Principles](docs/PRINCIPLES.md), [MVP](docs/MVP.md) and [Domain](docs/DOMAIN.md) in order. Principles constrain every decision. MVP defines scope and acceptance. Domain defines precise behavior. The README stack is advisory and the example routine is illustrative.
 
-Start with the [open decisions](planning/REVIEW.md), [technical proposal](planning/DESIGN.md) and [roadmap](planning/ROADMAP.md). These are proposals. Record the owner's decisions and reconcile affected requirements before coding. Surface new conflicts with document sections, affected ACs and a concrete example. Never silently change the specification.
+Start with the [approved product decisions](planning/REVIEW.md), [technical proposal](planning/DESIGN.md) and [roadmap](planning/ROADMAP.md). D1–D7 are settled, including today-only exceptions and audited same-day undo. Design and roadmap remain proposals. Surface new conflicts with document sections, affected ACs and a concrete example. Never silently change the specification.
 
 ## After approval
 
