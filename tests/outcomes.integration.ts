@@ -52,6 +52,7 @@ test('AC-12–21,31 · agenda, declarations, audited undo and idempotent midnigh
     await request({id:walk,revision:2,action:'Completed',actual:45})
     await request({id:read,revision:2,action:'Partial',actual:20})
     instant = new Date('2026-03-03T20:30Z')
+    await assert.rejects(request({id:run,revision:2,action:'Completed',actual:30}),OutcomeConflict)
     await assert.rejects(request({id:walk,revision:3,action:'Undo',reason:'late'}),OutcomeConflict)
     assert.deepEqual(await request(),{date:'2026-03-04',sessions:[]})
     const {rows} = await db.query('SELECT action,source,reason FROM outcome_events WHERE session_id=$1 ORDER BY revision',[run])

@@ -114,10 +114,32 @@ CREATE TABLE IF NOT EXISTS outcome_events (
   recorded_at timestamptz NOT NULL,
   PRIMARY KEY (session_id, revision),
   CHECK ((action='Undo') = (actual_minutes IS NULL)),
-  CHECK ((action='Missed') = (source='System')),
   CHECK (action NOT IN ('Excused','Undo') OR coalesce(btrim(reason),'') <> ''),
   CHECK (action NOT IN ('Excused','Missed') OR actual_minutes=0)
 );
+
+-- Upgrade local Stage 3 databases that only allowed system-generated misses.
+ALTER TABLE outcome_events ADD COLUMN IF NOT EXISTS correction_reason text;
+DO $$
+DECLARE old_constraint text;
+BEGIN
+  FOR old_constraint IN
+    SELECT conname FROM pg_constraint
+    WHERE conrelid='outcome_events'::regclass AND contype='c'
+      AND pg_get_constraintdef(oid) LIKE '%Missed%System%'
+      AND conname <> 'outcome_source_check'
+  LOOP
+    EXECUTE format('ALTER TABLE outcome_events DROP CONSTRAINT %I', old_constraint);
+  END LOOP;
+  IF NOT EXISTS (SELECT FROM pg_constraint WHERE conrelid='outcome_events'::regclass
+                 AND conname='outcome_source_check') THEN
+    ALTER TABLE outcome_events ADD CONSTRAINT outcome_source_check CHECK (
+      ((action='Missed' AND correction_reason IS NULL) = (source='System'))
+      AND (correction_reason IS NULL OR (action <> 'Undo' AND btrim(correction_reason) <> ''))
+    );
+  END IF;
+END;
+$$;
 
 CREATE OR REPLACE VIEW session_state AS
   SELECT s.*, coalesce(e.revision,0) AS revision,
@@ -139,9 +161,10 @@ BEGIN
   INTO STRICT prior FROM session_state s JOIN constitutions c ON c.id=s.constitution_id
   WHERE s.id=NEW.session_id;
   IF NEW.revision <> prior.revision+1
-     OR (NEW.action='Undo') <> (prior.outcome<>'Pending')
+     OR (NEW.action='Undo' OR NEW.correction_reason IS NOT NULL) <> (prior.outcome<>'Pending')
+     OR prior.scheduled_date > prior.local_day
      OR (NEW.action='Missed' AND prior.scheduled_date >= prior.local_day)
-     OR (NEW.action<>'Missed' AND prior.scheduled_date <> prior.local_day)
+     OR (NEW.action<>'Missed' AND NEW.correction_reason IS NULL AND prior.scheduled_date <> prior.local_day)
      OR (NEW.action='Completed' AND NEW.actual_minutes < prior.planned_minutes)
      OR (NEW.action='Partial' AND NEW.actual_minutes NOT BETWEEN 1 AND prior.planned_minutes-1)
   THEN

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Agenda, AgendaSession, OutcomeCommand } from '../../shared/agenda'
 
-const props = defineProps<{ agenda:Agenda, busy:boolean }>()
+const props = defineProps<{ agenda:Agenda, busy:boolean, first?:string }>()
 const emit = defineEmits<{ record:[command:OutcomeCommand], constitution:[] }>()
 const states = ['Pending','Completed','Partial','Missed','Excused'] as const
 const pending = computed(() => props.agenda.sessions.filter(s => s.outcome === 'Pending'))
@@ -16,7 +16,18 @@ const needsReason = computed(() => action.value === 'Undo' || action.value === '
 const confirmLabel = computed(() => action.value === 'Undo' ? 'Confirm undo'
   : action.value === 'Excused' ? 'Confirm excuse' : 'Save outcome')
 
+const notice = ref('')
+watch(()=>props.agenda,agenda=>{
+  if (!dialog.value?.open || !selected.value) return
+  const current = agenda.sessions.find(s=>s.id===selected.value?.id)
+  if (!current || current.revision !== selected.value.revision) {
+    dialog.value.close()
+    notice.value = 'The agenda changed. Check the current session before recording.'
+  }
+})
+
 async function open(session:AgendaSession, kind:OutcomeCommand['action']) {
+  notice.value = ''
   selected.value = session
   action.value = kind
   actual.value = kind === 'Completed' ? session.minutes : ''
@@ -42,8 +53,10 @@ function save() {
 <template>
   <p v-if="agenda.date" class="kicker">{{ agenda.date }}</p>
   <h1>Today</h1>
+  <p v-if="notice" role="alert">{{ notice }}</p>
   <template v-if="!agenda.date">
-    <p>Your agenda starts when your constitution becomes active.</p>
+    <p v-if="first">Your first cycle starts on {{ first }}.</p>
+    <p v-else>Your agenda starts when your constitution becomes active.</p>
     <button class="primary section" @click="emit('constitution')">Open Constitution</button>
   </template>
   <p v-else-if="!agenda.sessions.length">No obligations scheduled for today.</p>

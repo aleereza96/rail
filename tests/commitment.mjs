@@ -111,6 +111,29 @@ try {
   await undo()
   assert.deepEqual((await db.query('SELECT action FROM outcome_events ORDER BY revision')).rows.map(r=>r.action),
     ['Completed','Undo','Partial','Undo','Excused','Undo'])
+  await click('Complete Practice')
+  await click('Save outcome')
+  await page.getByText('Completed 1').waitFor()
+  await page.getByText('Session history',{exact:true}).click()
+  await click('Correct Practice')
+  const modal = page.getByRole('dialog')
+  await modal.getByLabel('Corrected outcome').selectOption('Partial')
+  await modal.getByLabel('Actual minutes').fill('12')
+  await modal.getByLabel('Correction reason').fill('Recorded the wrong duration')
+  await click('Save correction')
+  await page.getByText('Partial 1',{exact:true}).waitFor()
+  await page.reload()
+  await page.getByText('Partial 1',{exact:true}).waitFor()
+  assert.equal((await db.query('SELECT count(*)::int AS n FROM outcome_events')).rows[0].n,8)
+  const history = await (await fetch(base+'/api/history')).json()
+  const [session] = history.sessions
+  assert.equal(session.history.at(-1).correctionReason,'Recorded the wrong duration')
+  const retry = await fetch(base+'/api/history',{
+    method:'POST', headers:{origin:base,'content-type':'application/json'},
+    body:JSON.stringify({id:session.id, revision:7, action:'Partial',actual:20,reason:'Stale revision'})
+  })
+  assert.equal(retry.status,409)
+  assert.equal((await db.query('SELECT actual_minutes FROM session_state')).rows[0].actual_minutes,12)
   console.log('Passed: agenda, completion, partial, excuse, undo and retained event history')
   console.log('Passed: real browser → Nitro → PostgreSQL commitment, reload, protection, clone, queue and withdrawal')
 } finally {

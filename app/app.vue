@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Agenda, OutcomeCommand } from '../shared/agenda'
+import SessionHistory from './components/SessionHistory.vue'
 import TodayAgenda from './components/TodayAgenda.vue'
 import WeekPreview from "./components/WeekPreview.vue"
 import { draft, days, type Planning, type Draft, type Obligation } from '../shared/draft'
@@ -7,6 +8,8 @@ import { addDays, calendar } from '../shared/week'
 import './style.css'
 
 const { data, error, refresh } = await useFetch<Planning>('/api/draft')
+const historyPanel = ref<InstanceType<typeof SessionHistory>>()
+watch(()=>data.value?.agenda,()=>historyPanel.value?.refresh())
 const todayView = ref(window.location.hash === '#today')
 function navigate() {
   message.value = ''
@@ -197,8 +200,11 @@ function remove(i:number,j=-1) {
     <p v-if="error" role="alert">Couldn’t load RAIL. Check the database and <button @click="refresh()">Retry</button></p>
     <template v-else-if="data">
       <p v-if="message && !modal?.open" role="alert">{{ message }}</p>
-      <TodayAgenda v-if="todayView" :agenda="data.agenda" :busy="busy"
+      <template v-if="todayView">
+        <TodayAgenda :first="data.queued?.first" :agenda="data.agenda" :busy="busy"
         @record="record" @constitution="showConstitution"/>
+        <SessionHistory v-if="data.agenda.date" ref="historyPanel" :date="data.agenda.date" @changed="syncCalendar"/>
+      </template>
       <template v-else>
       <p class="kicker">{{ plan || data.active || data.queued ? 'Weekly routine' : 'First setup' }}</p>
       <h1>{{ plan || data.active || data.queued ? 'Constitution' : 'Set your week' }}</h1>
