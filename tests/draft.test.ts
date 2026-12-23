@@ -1,0 +1,23 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { draft, obligation, cycleStart } from '../shared/draft.ts'
+
+const item = {id: crypto.randomUUID(), name:'Study', minutes:45, weekdays:[6,0]}
+const dept = {id: crypto.randomUUID(), name:' Work ', obligations:[item]}
+const plan = {zone:'Asia/Tehran',start:6,departments:[dept]}
+test('AC-02,05 · normalize names and enforce department uniqueness',()=>{
+  assert.equal(draft.parse(plan).departments[0].name,'Work')
+  assert(!draft.safeParse({...plan,departments:[dept,{id:crypto.randomUUID(),name:'work',obligations:[]}]}).success)
+  assert(draft.safeParse({...plan,departments:[{...dept,obligations:[item,{...item,id:crypto.randomUUID()}]}]}).success)
+})
+test('AC-05 · duration and weekdays',()=>{
+  for(const minutes of [1,1440]) assert(obligation.safeParse({...item,minutes}).success)
+  for(const bad of [{minutes:0},{minutes:1.5},{minutes:1441},{name:' '},{weekdays:[]},{weekdays:[7]},{weekdays:[1,1]}])
+    assert(!obligation.safeParse({...item,...bad}).success)
+})
+test('AC-30 · configured zone and calendar boundary across DST',()=>{
+  assert(!draft.safeParse({...plan,zone:'+03:30'}).success)
+  const t = new Date('2026-03-09T03:30Z')
+  assert.equal(cycleStart(t,'America/New_York',1),'2026-03-02')
+  assert.equal(cycleStart(t,'Asia/Tehran',1),'2026-03-09')
+})

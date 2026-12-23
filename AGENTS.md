@@ -10,7 +10,7 @@ Start with the [approved product decisions](planning/REVIEW.md), [approved techn
 
 ## Implementation
 
-- Trace each change to MVP criteria and include tests for the affected behavior. Report checks run and any gaps. No build or test commands exist yet.
+- Trace each change to MVP criteria and include tests for the affected behavior. Report checks run and any gaps. Use `npm test`, `npm run test:db` with the local Docker database, and `npm run build`. See [local setup](LOCAL.md).
 - Keep one user and three primary views. Check MVP non-goals before adding dependencies, screens or automation.
 - Enforce transitions at the service and persistence boundaries. Keep committed content immutable, history append-only and reports derived. Never carry missed work forward.
 - Test date-sensitive changes with a controlled clock in the configured zone. Include repeat requests, stale tabs and missed dates.
