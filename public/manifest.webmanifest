@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "RAIL",
+  "short_name": "RAIL",
+  "description": "Your weekly routine, daily agenda and adherence review.",
+  "lang": "en",
+  "start_url": "/#today",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#161522",
+  "background_color": "#12121e",
+  "icons": [
+    { "src": "/rail-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/rail-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

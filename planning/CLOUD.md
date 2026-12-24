@@ -10,3 +10,7 @@ Use a personal Vercel Hobby project and a dedicated Neon Free project. Do not en
 The owner check requires both GitHub ID 68989326 and login aleereza96. OAuth state and PKCE use a ten-minute browser cookie. The GitHub token is discarded after identity lookup. The session cookie expires after seven days and the database holds only its hash. To revoke all sessions, delete rows from rail_sessions using the database owner.
 
 Run `npm run build` then `npm run test:cloud`. Run `npm run test:neon` with local PostgreSQL running. Build the Vercel target separately with `NITRO_PRESET=vercel npm run build`. These tests do not exercise live provider login.
+
+## Stage 7 · iPhone installation
+
+Open the production URL in Safari, use Share → Add to Home Screen, and launch RAIL. Verify the icon, standalone layout, owner login, Today view, reload and sign-out on the device. The app requires connectivity. No service worker or offline write queue is installed.

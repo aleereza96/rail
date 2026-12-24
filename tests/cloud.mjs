@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { randomBytes, randomInt } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { once } from 'node:events'
 import { request } from 'node:http'
 import { setTimeout as wait } from 'node:timers/promises'
@@ -35,8 +36,9 @@ async function withServer(env, run) {
     return new Promise((resolve,reject)=>{
       const req = request({hostname:'127.0.0.1',port,path,method,agent:false,
         headers:{host,'x-forwarded-proto':'https',...headers}},res=>{
-        res.resume()
-        res.on('end',()=>resolve({status:res.statusCode, ...res.headers}))
+        const chunks = []
+        res.on('data',chunk=>chunks.push(chunk))
+        res.on('end',()=>resolve({status:res.statusCode, ...res.headers, body:Buffer.concat(chunks)}))
         res.on('error',reject)
       })
       req.on('error',reject)
@@ -82,7 +84,35 @@ await withServer(cloud,async send=>{
   const login = redirect(await send('/'))
   assert.equal(login.origin,origin)
   assert.equal(login.pathname,'/login')
-  assert.equal((await send('/login')).status,200)
+  const loginPage = await send('/login')
+  assert.equal(loginPage.status,200)
+  const links = loginPage.body.toString().match(/<link\b[^>]*>/gi) ?? []
+  for (const [rel,path] of [['manifest','/manifest.webmanifest'],['apple-touch-icon','/apple-touch-icon.png']]) {
+    assert(links.some(tag=>tag.includes('rel="'+rel+'"') && tag.includes('href="'+path+'"')),
+      'Missing '+rel+' link on login page')
+  }
+  // Signed-out clients should receive exactly the checked-in public files.
+  async function asset(path, mime) {
+    const result = await send(path)
+    assert.equal(result.status,200,path)
+    assert.equal(result['content-type']?.split(';')[0],mime,path)
+    assert.equal(result['set-cookie'],undefined)
+    assert(result.body.equals(readFileSync('public'+path)),'Unexpected response body for '+path)
+    return result.body
+  }
+  const manifest = JSON.parse((await asset('/manifest.webmanifest','application/manifest+json')).toString())
+  assert.equal(manifest.display,'standalone')
+  assert.equal(manifest.scope,'/')
+  assert.equal(manifest.start_url,'/#today')
+  for (const size of [180,192,512]) {
+    const path = size===180 ? '/apple-touch-icon.png' : '/rail-'+size+'.png'
+    if (size!==180) assert(manifest.icons.some(icon=>icon.src===path && icon.sizes===size+'x'+size))
+    const png = await asset(path,'image/png')
+    assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a')
+    assert.equal(png.readUInt32BE(16),size)
+    assert.equal(png.readUInt32BE(20),size)
+  }
+  console.log('Passed: signed-out install links, static manifest and icon sizes')
   const begin = await send('/auth/github')
   const github = redirect(begin)
   assert.equal(github.origin,'https://github.com')

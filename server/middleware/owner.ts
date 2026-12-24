@@ -7,6 +7,8 @@ const cookie = { secure:true, httpOnly:true, sameSite:'lax' as const, path:'/' }
 const random = ()=>randomBytes(32).toString('base64url')
 const digest = (value:string)=>createHash('sha256').update(value).digest('base64url')
 const page = `<!doctype html><html lang="en"><meta charset="utf-8">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/favicon.svg"><meta name="theme-color" content="#161522">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · RAIL</title>
 <style>body{background:#12121e;color:#faf7ff;font:16px system-ui;display:grid;place-items:center;min-height:90vh}
 main{max-width:360px;padding:32px;background:#202032;border-radius:18px}h1{letter-spacing:.12em}
@@ -28,6 +30,8 @@ export default defineEventHandler(async event=>{
       ((!['GET','HEAD'].includes(event.method) || getHeader(event,'origin')) && getHeader(event,'origin')!==origin))
     return deny(403)
   const path = getRequestURL(event).pathname
+  if (['GET','HEAD'].includes(event.method) &&
+      ['/manifest.webmanifest','/apple-touch-icon.png','/rail-192.png','/rail-512.png','/favicon.svg'].includes(path)) return
   const redirect = origin+'/auth/callback'
   const sid = getCookie(event,sessionName)
   if (path==='/login') {
