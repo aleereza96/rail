@@ -1,0 +1,6 @@
+{
+  "framework": "nuxtjs",
+  "installCommand": "npm ci --legacy-peer-deps",
+  "buildCommand": "npm run build",
+  "build": { "env": { "RAIL_CLOUD": "1" } }
+}

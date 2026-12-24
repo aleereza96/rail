@@ -12,6 +12,7 @@ import './style.css'
 const { data, error, refresh } = await useFetch<Planning>('/api/draft')
 const historyPanel = ref<InstanceType<typeof SessionHistory>>()
 watch(()=>data.value?.agenda,()=>historyPanel.value?.refresh())
+const cloud = window.location.protocol === 'https:'
 const hash = ref(window.location.hash)
 const todayView = computed(()=>hash.value === '#today')
 const reviewView = computed(()=>hash.value === '#review')
@@ -207,7 +208,9 @@ function remove(i:number,j=-1) {
     <a href="#today" :aria-current="todayView ? 'page' : undefined">Today</a>
     <a href="#constitution" :aria-current="!todayView && !reviewView ? 'page' : undefined">Constitution</a>
     <a href="#review" :aria-current="reviewView ? 'page' : undefined">Review</a>
-  </nav><small>Local</small></header>
+  </nav>
+  <form v-if="cloud" method="post" action="/auth/logout"><button>Sign out</button></form>
+  <small v-else>Local</small></header>
   <main>
     <p v-if="error" role="alert">Couldn’t load RAIL. Check the database and <button @click="refresh()">Retry</button></p>
     <template v-else-if="data">

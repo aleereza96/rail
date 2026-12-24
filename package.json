@@ -14,7 +14,10 @@
     "test:recovery": "node tests/recovery.mjs",
     "db:runtime": "node scripts/runtime-role.mjs",
     "test:role": "node --experimental-strip-types tests/runtime-role.mjs",
-    "up": "npm run build && npm run db && node scripts/up.mjs"
+    "up": "npm run build && npm run db && node scripts/up.mjs",
+    "db:neon": "node --experimental-strip-types scripts/neon.mjs",
+    "test:neon": "node --experimental-strip-types --test tests/neon.mjs",
+    "test:cloud": "node tests/cloud.mjs"
   },
   "dependencies": {
     "@fontsource-variable/plus-jakarta-sans": "^5.3.1",

@@ -1,0 +1,8 @@
+.local
+.env*
+tests
+planning
+docs
+scripts
+.output
+.nuxt
