@@ -22,7 +22,7 @@ export default defineEventHandler(async event=>{
     setResponseStatus(event,status)
     return send(event,message,'text/plain; charset=utf-8')
   }
-  setResponseHeaders(event,{'Cache-Control':'private, no-store','Referrer-Policy':'no-referrer','X-Frame-Options':'DENY'})
+  setResponseHeaders(event,{'Cache-Control':'private, no-store','Referrer-Policy':'same-origin','X-Frame-Options':'DENY'})
   const {RAIL_ORIGIN:origin,GITHUB_CLIENT_ID:client,GITHUB_CLIENT_SECRET:secret,RAIL_SESSION_SECRET:password,DATABASE_URL} = process.env
   if (!origin || !client || !secret || !password || password.length<32 || !DATABASE_URL)
     return deny(503, 'Private workspace is not configured')

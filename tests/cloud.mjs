@@ -86,6 +86,8 @@ await withServer(cloud,async send=>{
   assert.equal(login.pathname,'/login')
   const loginPage = await send('/login')
   assert.equal(loginPage.status,200)
+  // Suppressing all referrers also strips the Origin on native logout form posts.
+  assert.equal(loginPage['referrer-policy'],'same-origin')
   const links = loginPage.body.toString().match(/<link\b[^>]*>/gi) ?? []
   for (const [rel,path] of [['manifest','/manifest.webmanifest'],['apple-touch-icon','/apple-touch-icon.png']]) {
     assert(links.some(tag=>tag.includes('rel="'+rel+'"') && tag.includes('href="'+path+'"')),
@@ -135,7 +137,7 @@ await withServer(cloud,async send=>{
   const cookie = cookies.map(c=>c.split(';')[0]).join('; ')
   const denied = await send('/auth/callback?code=synthetic&state=invalid','GET',{cookie})
   assert.equal(denied.status,400)
-  for (const headers of [{},{origin:'https://other.example.test'}])
+  for (const headers of [{},{origin:'null'},{origin:'https://other.example.test'}])
     assert.equal((await send('/auth/logout','POST',headers)).status,403)
   const logout = await send('/auth/logout','POST',{origin})
   assert.equal(redirect(logout).href,origin+'/login')
