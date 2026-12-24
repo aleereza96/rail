@@ -13,7 +13,7 @@ RAIL turns deliberately chosen weekly commitments into a finite daily agenda, pr
 - Product specification: v0.1
 - Status: Product decisions D1–D7 approved. T1–T12 approved.
 - Initial audience: one person
-- Implementation: Stage 4 · weekly and department review
+- Implementation: Local application complete · Docker Compose
 
 ## Product documents
 
@@ -43,7 +43,7 @@ RAIL is valuable only if this loop is simpler than maintaining it manually.
 - Modular monolith; one user initially, no public signup or multi-tenancy.
 - Installable PWA as a later delivery improvement if it does not delay the core workflow.
 
-Develop locally. Private hosting with TLS, single-user authentication and verified iPhone Safari access is required before the pilot.
+Run `npm ci --legacy-peer-deps` and `npm run up` with Docker Desktop running. Open [RAIL](http://127.0.0.1:3210). See [local setup](LOCAL.md) and [verification](planning/RELEASE.md). Hosting and iPhone verification are owner-managed.
 
 ## RAIL Zero — manual prototype
 

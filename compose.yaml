@@ -17,8 +17,39 @@ services:
       interval: 2s
       timeout: 3s
       retries: 15
+  app:
+    build:
+      context: .output
+      dockerfile: ../Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    working_dir: /srv/rail
+    command: ["node", "server/index.mjs"]
+    user: "${RAIL_UID:-1000}:${RAIL_GID:-1000}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    environment:
+      NODE_ENV: production
+      NITRO_HOST: 0.0.0.0
+      NITRO_PORT: "3210"
+      RAIL_RUNTIME: compose
+      RAIL_DATABASE: ${RAIL_DATABASE:-rail}
+    secrets:
+      - runtime_password
+    ports:
+      - "127.0.0.1:3210:3210"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3210/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 6
 volumes:
   rail_data:
 secrets:
   db_password:
     file: ./.local/password
+  runtime_password:
+    file: ./.local/runtime-password

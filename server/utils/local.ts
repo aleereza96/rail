@@ -1,9 +1,12 @@
 import type { H3Event } from 'h3'
 import pg from 'pg'
 import { readFileSync } from 'node:fs'
+const compose = process.env.RAIL_RUNTIME === 'compose'
+const database = process.env.RAIL_DATABASE ?? 'rail'
+if (!/^(rail|rail_restore_[a-f0-9]{24})$/.test(database)) throw new Error('Invalid RAIL database')
 export const pool = new pg.Pool({
-  host:'127.0.0.1', port:55432, database:'rail', user:'rail',
-  password: () => readFileSync('.local/password','utf8'),
+  host:compose ? 'db' : '127.0.0.1', port:compose ? 5432 : 55432, database, user:compose ? 'rail_runtime' : 'rail',
+  password: () => readFileSync(compose ? '/run/secrets/runtime_password' : '.local/password','utf8'),
   max: 2
 })
 pool.on('error', () => console.error('Database connection interrupted'))

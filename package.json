@@ -8,7 +8,13 @@
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "db": "node scripts/database.mjs",
     "test:db": "node --experimental-strip-types --test tests/*.integration.ts",
-    "test:browser": "node tests/commitment.mjs"
+    "test:browser": "node tests/commitment.mjs",
+    "backup": "node scripts/backup.mjs create",
+    "restore": "node scripts/backup.mjs restore",
+    "test:recovery": "node tests/recovery.mjs",
+    "db:runtime": "node scripts/runtime-role.mjs",
+    "test:role": "node --experimental-strip-types tests/runtime-role.mjs",
+    "up": "npm run build && npm run db && node scripts/up.mjs"
   },
   "dependencies": {
     "nuxt": "^4.5.2",
