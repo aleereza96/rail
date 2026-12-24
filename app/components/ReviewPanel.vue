@@ -45,15 +45,19 @@ onUnmounted(() => { request++ })
 </script>
 
 <template>
-  <p class="kicker">Weekly adherence</p>
-  <h1>Review</h1>
-  <label v-if="report?.selected">Weekly cycle
-    <select :value="selected ?? report.cycles[0]?.start" @change="choose">
-      <option v-for="cycle in report.cycles" :key="cycle.start" :value="cycle.start">
-        {{ cycle.first }} – {{ cycle.end }}
-      </option>
-    </select>
-  </label>
+  <div class="bar review-title">
+    <div>
+      <p class="kicker">Weekly adherence</p>
+      <h1>Review</h1>
+    </div>
+    <label v-if="report?.selected">Weekly cycle
+      <select :value="selected ?? report.cycles[0]?.start" @change="choose">
+        <option v-for="cycle in report.cycles" :key="cycle.start" :value="cycle.start">
+          {{ cycle.first }} – {{ cycle.end }}
+        </option>
+      </select>
+    </label>
+  </div>
   <p v-if="loading" class="section" role="status">Loading review…</p>
   <p v-else-if="failed" role="alert">Could not load this review. <button @click="load">Retry</button></p>
   <template v-else-if="!report?.selected">
@@ -66,28 +70,46 @@ onUnmounted(() => { request++ })
       <small v-if="report.selected.provisional">Sessions through {{ report.today }}</small>
     </div>
     <p v-if="!report.overall.planned">No sessions {{ report.selected.provisional ? 'due yet' : 'scheduled' }} in this cycle.</p>
-    <small>Adherence divides completed sessions by the total completed, partial and missed. Pending and excused sessions are excluded.</small>
-    <article v-for="card in cards" :key="card.id">
-      <div class="bar">
-        <h2>{{ card.name }}</h2>
-        <span v-if="card.percent === null">Not enough recorded sessions</span>
-        <b v-else>{{ card.completed }} / {{ card.denominator }} = {{ card.percent }}%</b>
-      </div>
-      <ul>
-        <li v-for="key in counts" :key="key">
-          <span>{{ key[0]!.toUpperCase() + key.slice(1) }}</span> {{ card[key] }}
-        </li>
-      </ul>
-    </article>
+    <template v-for="card in cards" :key="card.id">
+      <article :class="card.id==='overall' ? 'overall' : 'department'">
+        <div class="bar">
+          <h2>{{ card.name }}</h2>
+          <span v-if="card.percent === null">Not enough recorded sessions</span>
+          <b v-else>{{ card.completed }} / {{ card.denominator }} = <strong>{{ card.percent }}%</strong></b>
+        </div>
+        <div v-if="card.percent !== null" class="track" aria-hidden="true">
+          <div :style="{ width: (100 * card.completed / card.denominator) + '%' }"></div>
+        </div>
+        <ul class="metrics">
+          <li v-for="key in counts" :key="key">
+            <span>{{ key[0]!.toUpperCase() + key.slice(1) }}</span> {{ card[key] }}
+          </li>
+        </ul>
+      </article>
+      <small v-if="card.id==='overall'" class="formula">Adherence divides completed sessions by the total completed, partial and missed. Pending and excused sessions are excluded.</small>
+    </template>
   </template>
 </template>
 
 <style scoped>
-.status { margin:16px 0 8px }
+.review-title { align-items:end }
+.review-title h1 { margin-bottom:0 }
+.review-title label { min-width:0; max-width:100% }
+.status { margin:20px 0 8px }
 b { color:#17674f; font-variant-numeric:tabular-nums }
-ul { display:grid; grid-template-columns:repeat(6,1fr); gap:14px 8px; list-style:none; padding:16px 0 0; margin:16px 0 0; border-top:1px solid #dce1db }
-li { font-size:20px; font-variant-numeric:tabular-nums }
-li span { display:block; font-size:13px; color:#586d65 }
-@media(max-width:640px) { ul { grid-template-columns:repeat(3,1fr) } }
-@media(max-width:360px) { ul { grid-template-columns:repeat(2,1fr) } }
+article b { white-space:nowrap }
+article strong { display:inline; margin:0; font:inherit; font-size:1.25em; letter-spacing:-.035em }
+.overall { margin-top:10px; background:#e4f2e9; border-color:#bbdacb }
+.overall h2 { font-size:24px; color:#124f3f }
+.overall strong { font-size:clamp(28px,5vw,40px); line-height:1.1; color:#10513e }
+article span { overflow-wrap:anywhere }
+.track { margin-top:10px; height:5px; background:#dfe9e3; border-radius:8px; overflow:hidden }
+.track div { height:100%; background:#197254 }
+.overall .track { height:9px; background:#c3dfd1 }
+.formula { margin:10px 0 18px }
+.department { margin-top:10px; padding:14px clamp(16px,4vw,28px) }
+.department .metrics, .track + .metrics { border-top:0; padding-top:0; margin-top:12px }
+@media (max-width:560px) {
+  .review-title label { width:100% }
+}
 </style>

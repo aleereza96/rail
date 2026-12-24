@@ -59,15 +59,17 @@ function save() {
     <p v-else>Your agenda starts when your constitution becomes active.</p>
     <button class="primary section" @click="emit('constitution')">Open Constitution</button>
   </template>
-  <p v-else-if="!agenda.sessions.length">No obligations scheduled for today.</p>
   <template v-else>
     <div aria-live="polite">
       <h2>{{ minutes }} min pending</h2>
-      <ul>
-        <li v-for="state in states" :key="state">{{ state }} {{ agenda.sessions.filter(s=>s.outcome===state).length }}</li>
+      <ul class="metrics">
+        <li><span>Planned</span> {{ agenda.sessions.length }}</li>
+        <li v-for="state in states" :key="state"><span>{{ state }}</span> {{ agenda.sessions.filter(s=>s.outcome===state).length }}</li>
       </ul>
     </div>
-    <article v-for="s in [...pending,...recorded]" :key="s.id">
+    <p v-if="!agenda.sessions.length" class="empty">No obligations scheduled for today.</p>
+    <article v-for="s in [...pending,...recorded]" :key="s.id"
+      :class="{ recommended: s.id===pending[0]?.id, recorded: s.outcome!=='Pending' }">
       <p v-if="s.id===pending[0]?.id" class="kicker">Up next</p>
       <div class="bar">
         <div>
@@ -110,7 +112,15 @@ function save() {
 </template>
 
 <style scoped>
-ul { display:flex; flex-wrap:wrap; gap:4px 16px; padding:0; list-style:none; font-size:14px }
+article + article { margin-top:14px }
+.recommended { border-color:#76a895; box-shadow:inset 4px 0 #17674f }
+.recommended h3 { font-size:21px; letter-spacing:-.02em }
+article .bar p { font-size:14px; color:#435c53 }
+.recorded { background:transparent; border:0; border-top:1px solid #d9ded6; border-radius:0; padding:16px 0 4px }
+.recorded h3 { font-size:16px }
+.recorded button { background:transparent }
+.recorded .bar > div { flex:1; min-width:0 }
+.empty { margin-top:24px }
 fieldset { display:flex; flex-wrap:wrap }
 h2 { overflow-wrap:anywhere }
 .kicker { margin-bottom:8px }

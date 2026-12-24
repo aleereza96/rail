@@ -8,7 +8,7 @@ try {
   const errors = []
   page.on('pageerror', err => errors.push(err.message))
   // Keep synthetic browser interactions out of the owner's database.
-  let state = {revision:0,plan:null,active:null,queued:null,now:'2026-03-03T08:00:00Z'}
+  let state = {agenda:{date:null,sessions:[]},revision:0,plan:null,active:null,queued:null,now:'2026-03-03T08:00:00Z'}
   await page.route('**/api/draft', async route => {
     if (route.request().method() === 'PUT') {
       const body = route.request().postDataJSON()
@@ -93,6 +93,15 @@ try {
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
   await page.getByText('Current cycle · 2026-03-07 – 2026-03-13').waitFor()
   await page.getByText('Commit for 2026-03-14').waitFor()
+  state.agenda = {date:'2026-03-07',sessions:[]}
+  await page.setViewportSize({width:390,height:844})
+  await page.getByRole('link',{name:'Today'}).click()
+  await page.getByText('No obligations scheduled for today.').waitFor()
+  await page.getByText('0 min pending',{exact:true}).waitFor()
+  const counts = page.locator('.metrics li')
+  assert.equal(await counts.count(),6)
+  assert((await counts.allTextContents()).every(text=>text.trim().endsWith('0')))
+  await fits()
   assert.deepEqual(errors,[])
   console.log('Editor smoke test passed at 390 and 1280 px')
 } finally {

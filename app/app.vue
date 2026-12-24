@@ -259,26 +259,26 @@ function remove(i:number,j=-1) {
           <button class="primary" @click="open('Add department')">+ Add department</button>
         </div>
         <p v-if="!plan.departments.length">Add an area of your life, such as Education, then give it recurring obligations.</p>
-        <article v-for="(dep,i) in plan.departments" :key="dep.id">
-          <div class="bar">
+        <article v-for="(dep,i) in plan.departments" :key="dep.id" class="department">
+          <div class="bar department-title">
             <h3>{{ dep.name }}</h3>
-            <div>
+            <div class="tools" role="group" :aria-label="dep.name">
               <button :disabled="!i" :aria-label="'Move '+dep.name+' up'" @click="move(i,-1,-1)">↑</button>
               <button :disabled="i===plan.departments.length-1" :aria-label="'Move '+dep.name+' down'" @click="move(i,-1,1)">↓</button>
               <button @click="open('Rename department',i)">Rename</button>
-              <button @click="remove(i)">Remove</button>
+              <button class="remove" @click="remove(i)">Remove</button>
             </div>
           </div>
           <div v-for="(ob,j) in dep.obligations" :key="ob.id" class="bar task">
             <div>{{ ob.name }}<small>{{ ob.minutes }} min · {{ ordered.filter(d=>ob.weekdays.includes(d)).map(d=>days[d]?.slice(0,3)).join(' · ') }}</small></div>
-            <div>
+            <div class="tools" role="group" :aria-label="ob.name">
               <button :disabled="!j" :aria-label="'Move '+ob.name+' up'" @click="move(i,j,-1)">↑</button>
               <button :disabled="j===dep.obligations.length-1" :aria-label="'Move '+ob.name+' down'" @click="move(i,j,1)">↓</button>
               <button @click="open('Edit obligation',i,j)">Edit</button>
-              <button @click="remove(i,j)">Remove</button>
+              <button class="remove" @click="remove(i,j)">Remove</button>
             </div>
           </div>
-          <button @click="open('Add obligation',i)">+ Add obligation</button>
+          <button class="add-obligation" @click="open('Add obligation',i)">+ Add obligation</button>
         </article>
         <WeekPreview v-if="data.now && plan.departments.some(d=>d.obligations.length)" :plan="plan"
           :now="data.now" :replacement="!!data.active" @commit="commit"/>
@@ -306,3 +306,50 @@ function remove(i:number,j=-1) {
     </dialog>
   </main>
 </template>
+
+<style scoped>
+.department {
+  --inset:clamp(12px,3vw,20px);
+  padding:0;
+  margin-top:16px;
+}
+.department-title {
+  background:#edf3ee;
+  border-radius:13px 13px 0 0;
+  border-bottom:1px solid #dce5dd;
+  padding:7px var(--inset);
+  gap:2px 10px;
+}
+.department-title h3 { font-size:18px; letter-spacing:-.02em }
+.department .task {
+  margin:0 var(--inset);
+  border-top:none;
+  border-bottom:1px solid #e4e9e4;
+  padding:12px 0;
+  gap:2px 12px;
+}
+.task > div:first-child { font-weight:550 }
+.task small { font-weight:400; margin-top:2px }
+.tools {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  margin-left:auto;
+}
+.tools button {
+  min-height:40px;
+  padding:6px 9px;
+  background:transparent;
+}
+.tools button[aria-label] { min-width:38px; font-size:17px }
+.tools button:enabled:hover { background:#dcebe2 }
+.tools .remove { color:#92514a; font-weight:450 }
+.tools .remove:hover:enabled { color:#852e21; background:#fbece9 }
+.add-obligation { margin:4px 0 4px calc(var(--inset) - 8px); padding:8px }
+@media (max-width:480px) {
+  .department .task { padding:10px 0 4px }
+  .task > div:first-child { width:100% }
+  .tools button { padding-inline:7px }
+  .department-title { padding-block:5px }
+}
+</style>
