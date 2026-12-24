@@ -17,6 +17,7 @@
     "up": "npm run build && npm run db && node scripts/up.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
     "nuxt": "^4.5.2",
     "pg": "^8.23.1",
     "vue": "^3.5.48",

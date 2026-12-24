@@ -46,7 +46,7 @@ const fullStart = computed(()=>shortened.value ? dates.value.next : boundary.val
 </template>
 <style scoped>
 section { margin:20px 0 }
-section .bar { border-bottom:1px solid #e2e5df; padding:7px 0; font-size:14px }
-.over { color:#a12e21; font-weight:bold }
+section .bar { border-bottom:1px solid var(--edge); padding:7px 0; font-size:14px }
+.over { color:var(--danger); font-weight:bold }
 b,label { display:block; margin-top:12px }
 </style>

@@ -1,37 +1,52 @@
+@import '@fontsource-variable/plus-jakarta-sans';
+
+:root {
+  color-scheme:dark;
+  --canvas:#12121e;
+  --surface:#202032;
+  --raised:#2c2b43;
+  --edge:#3a3951;
+  --ink:#faf7ff;
+  --muted:#bcbad2;
+  --accent:#ffb68f;
+  --lilac:#c6b6ff;
+  --danger:#ff9ca9;
+}
 * { box-sizing:border-box }
-body { margin:0; background:#f7f7f2; color:#192d28; font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif }
+body { margin:0; min-height:100vh; background:radial-gradient(ellipse at 70% -10%,#382954 0,transparent 53%) fixed var(--canvas); color:var(--ink); font:16px/1.5 "Plus Jakarta Sans Variable",sans-serif }
 header,.bar,.week { display:flex; align-items:center; gap:12px; flex-wrap:wrap }
-header { padding:0 max(20px,calc((100% - 770px)/2)); border-bottom:1px solid #d9ded6; background:#fff }
+header { padding:0 max(20px,calc((100% - 770px)/2)); border-bottom:1px solid var(--edge); background:#161522ed }
 strong { letter-spacing:.15em; font-size:20px; display:flex; align-items:center; gap:12px; margin-right:16px }
-i { width:21px; height:24px; transform:skew(-16deg); background:repeating-linear-gradient(90deg,#166751 0 5px,transparent 5px 8px) }
-header small { margin-left:auto }
+i { width:21px; height:24px; transform:skew(-16deg); background:linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 8px,#f099b9 8px 13px,transparent 13px 16px,var(--lilac) 16px) }
+header small { margin-left:auto; display:flex; align-items:center; gap:7px }
+header small::before { content:""; width:6px; height:6px; border-radius:50%; background:var(--lilac) }
 main { max-width:810px; margin:clamp(24px,4.8vh,52px) auto; padding:0 20px }
 main:has(> fieldset form) { max-width:548px }
-.kicker { color:#236c55; text-transform:uppercase; letter-spacing:.15em; font-size:12px; font-weight:700 }
-h1 { font:normal clamp(42px,6vw,60px)/1.1 Georgia,serif; letter-spacing:-.045em; margin:8px 0 18px }
+.kicker { color:var(--accent); text-transform:uppercase; letter-spacing:.15em; font-size:12px; font-weight:700 }
+h1 { font-size:clamp(34px,9vw,52px); font-weight:750; line-height:1.14; letter-spacing:-.055em; margin:8px 0 18px }
 h2,h3,p { margin:0 }
 h2 { font-size:21px; letter-spacing:-.03em }
-small { display:block; color:#586d65 }
+small { display:block; color:var(--muted) }
 fieldset { border:0; margin:0; padding:0; min-width:0 }
 form { display:grid; gap:22px; min-width:0 }
-fieldset form,article,dialog { background:white; border:1px solid #dce1db; padding:clamp(16px,4vw,28px); border-radius:14px; margin-top:16px }
+fieldset form,article,dialog { background:var(--surface); box-shadow:0 8px 25px #09081a24; border:1px solid var(--edge); padding:clamp(16px,4vw,28px); border-radius:14px; margin-top:16px }
 dialog { width:min(460px,94%); margin:auto; color:inherit }
-dialog::backdrop { background:#10292166 }
-input,select,button { font:inherit; color:inherit; padding:10px; border-radius:8px; border:1px solid #bac7c0; background:white }
+dialog::backdrop { background:#070612bb; backdrop-filter:blur(5px) }
+input,select,button { font:inherit; color:inherit; padding:10px; border-radius:8px; border:1px solid #605b78; background:#191927 }
 input:not([type=checkbox]),select { width:100%; margin-top:6px; font-weight:400; font-size:16px }
-label,legend,button { font-size:14px; font-weight:550; min-width:0 }
-button { cursor:pointer; border:0; color:#14634c; min-height:42px }
-button:hover { background:#edf4ef }
+label,legend,button { font-size:14px; font-weight:650; min-width:0 }
+button { cursor:pointer; background:transparent; border:0; color:var(--lilac); min-height:42px }
+button:hover { background:var(--raised) }
 button:disabled { opacity:.35; cursor:default }
-.primary { background:#17674f; color:white; padding:12px 16px }
-.primary:hover { background:#114b39 }
+.primary { background:var(--accent); color:#311d22; font-weight:750; padding:12px 16px }
+.primary:hover { background:#ffcaac }
 .bar { justify-content:space-between; overflow-wrap:anywhere }
 .section { margin:36px 0 14px }
-.task { padding:16px 0; border-top:1px solid #e0e5de; margin-top:12px }
+.task { padding:16px 0; border-top:1px solid var(--edge); margin-top:12px }
 .week { gap:8px }
 .week label { padding:8px 4px; display:grid; justify-items:center; cursor:pointer }
-input[type=checkbox] { accent-color:#17674f; width:19px; height:19px }
-[role=alert] { color:#a12e21; margin:12px 0 }
+input[type=checkbox] { accent-color:var(--lilac); width:19px; height:19px }
+[role=alert] { color:var(--danger); margin:12px 0 }
 @media(max-width:480px) {
   header { padding:0 16px; gap:6px }
 
@@ -40,8 +55,8 @@ input[type=checkbox] { accent-color:#17674f; width:19px; height:19px }
   .primary { padding:10px }
 }
 nav { display:flex; gap:24px }
-nav a { padding:20px 0; text-decoration:none; color:#586d65; border-bottom:2px solid transparent; font-size:15px }
-nav a[aria-current] { color:#17674f; border-color:currentColor; font-weight:600 }
+nav a { padding:20px 0; text-decoration:none; color:var(--muted); border-bottom:2px solid transparent; font-size:15px }
+nav a[aria-current] { color:var(--accent); border-color:currentColor; font-weight:600 }
 
 @media (max-width:540px) {
   header small { display:none }
@@ -50,11 +65,11 @@ nav a[aria-current] { color:#17674f; border-color:currentColor; font-weight:600 
   nav a { font-size:14px; padding:16px 0 }
 }
 
-nav a:hover { color:#17674f }
-:focus-visible { outline:3px solid #236c55; outline-offset:3px }
+nav a:hover { color:var(--lilac) }
+:focus-visible { outline:3px solid var(--accent); outline-offset:3px }
 .metrics { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px 8px; margin:0; padding:0; list-style:none }
 .metrics li { font-size:20px; line-height:1.3; font-weight:550; font-variant-numeric:tabular-nums }
-.metrics li span { display:block; margin-bottom:3px; font-size:13px; font-weight:400; color:#586d65 }
+.metrics li span { display:block; margin-bottom:3px; font-size:13px; font-weight:400; color:var(--muted) }
 @media(max-width:640px) { .metrics { grid-template-columns:repeat(3,minmax(0,1fr)) } }
 @media(max-width:360px) {
   .metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
@@ -62,4 +77,13 @@ nav a:hover { color:#17674f }
   nav { gap:9px }
   nav a { font-size:13px }
   header strong { gap:7px }
+}
+
+h3 { letter-spacing:-.025em }
+summary { color:var(--lilac) }
+.metrics li { font-weight:700 }
+.metrics li span { font-weight:500 }
+.week label:has(input:checked) { background:var(--raised); border-radius:8px }
+@media(prefers-reduced-motion:no-preference) {
+  button, nav a { transition:background-color .16s,color .16s,border-color .16s }
 }

@@ -112,11 +112,12 @@ function save() {
 </template>
 
 <style scoped>
+div[aria-live] .metrics { margin:14px 0 24px }
 article + article { margin-top:14px }
-.recommended { border-color:#76a895; box-shadow:inset 4px 0 #17674f }
+.recommended { background:linear-gradient(115deg,#392a39,#252137); border-color:#80596a; box-shadow:inset 4px 0 var(--accent) }
 .recommended h3 { font-size:21px; letter-spacing:-.02em }
-article .bar p { font-size:14px; color:#435c53 }
-.recorded { background:transparent; border:0; border-top:1px solid #d9ded6; border-radius:0; padding:16px 0 4px }
+article .bar p { font-size:14px; color:var(--muted) }
+.recorded { box-shadow:none; background:transparent; border:0; border-top:1px solid var(--edge); border-radius:0; padding:16px 0 4px }
 .recorded h3 { font-size:16px }
 .recorded button { background:transparent }
 .recorded .bar > div { flex:1; min-width:0 }

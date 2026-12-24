@@ -96,16 +96,16 @@ onUnmounted(() => { request++ })
 .review-title h1 { margin-bottom:0 }
 .review-title label { min-width:0; max-width:100% }
 .status { margin:20px 0 8px }
-b { color:#17674f; font-variant-numeric:tabular-nums }
+b { color:var(--lilac); font-variant-numeric:tabular-nums }
 article b { white-space:nowrap }
 article strong { display:inline; margin:0; font:inherit; font-size:1.25em; letter-spacing:-.035em }
-.overall { margin-top:10px; background:#e4f2e9; border-color:#bbdacb }
-.overall h2 { font-size:24px; color:#124f3f }
-.overall strong { font-size:clamp(28px,5vw,40px); line-height:1.1; color:#10513e }
+.overall { margin-top:10px; background:linear-gradient(120deg,#393058,#2b2542); border-color:#63558c }
+.overall h2 { font-size:24px; color:var(--ink) }
+.overall strong { font-size:clamp(28px,5vw,40px); line-height:1.1; color:var(--accent) }
 article span { overflow-wrap:anywhere }
-.track { margin-top:10px; height:5px; background:#dfe9e3; border-radius:8px; overflow:hidden }
-.track div { height:100%; background:#197254 }
-.overall .track { height:9px; background:#c3dfd1 }
+.track { margin-top:10px; height:5px; background:var(--edge); border-radius:8px; overflow:hidden }
+.track div { height:100%; background:linear-gradient(90deg,#a993fa,#ed9fbc,var(--accent)) }
+.overall .track { height:9px; background:#52466f }
 .formula { margin:10px 0 18px }
 .department { margin-top:10px; padding:14px clamp(16px,4vw,28px) }
 .department .metrics, .track + .metrics { border-top:0; padding-top:0; margin-top:12px }

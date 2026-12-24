@@ -314,9 +314,9 @@ function remove(i:number,j=-1) {
   margin-top:16px;
 }
 .department-title {
-  background:#edf3ee;
+  background:var(--raised);
   border-radius:13px 13px 0 0;
-  border-bottom:1px solid #dce5dd;
+  border-bottom:1px solid var(--edge);
   padding:7px var(--inset);
   gap:2px 10px;
 }
@@ -324,7 +324,7 @@ function remove(i:number,j=-1) {
 .department .task {
   margin:0 var(--inset);
   border-top:none;
-  border-bottom:1px solid #e4e9e4;
+  border-bottom:1px solid var(--edge);
   padding:12px 0;
   gap:2px 12px;
 }
@@ -342,9 +342,9 @@ function remove(i:number,j=-1) {
   background:transparent;
 }
 .tools button[aria-label] { min-width:38px; font-size:17px }
-.tools button:enabled:hover { background:#dcebe2 }
-.tools .remove { color:#92514a; font-weight:450 }
-.tools .remove:hover:enabled { color:#852e21; background:#fbece9 }
+.tools button:enabled:hover { background:#41405e }
+.tools .remove { color:var(--danger); font-weight:450 }
+.tools .remove:hover:enabled { color:var(--danger); background:#492739 }
 .add-obligation { margin:4px 0 4px calc(var(--inset) - 8px); padding:8px }
 @media (max-width:480px) {
   .department .task { padding:10px 0 4px }
