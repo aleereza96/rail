@@ -60,7 +60,7 @@ export async function migrate(db,password) {
       GRANT SELECT ON committed_obligations,session_state TO rail_runtime;
       GRANT INSERT (constitution_id,obligation_id,scheduled_date),
         SELECT (constitution_id,obligation_id,scheduled_date) ON sessions TO rail_runtime;
-      GRANT SELECT, INSERT ON outcome_events TO rail_runtime;
+      GRANT SELECT, INSERT ON outcome_events, extra_sessions TO rail_runtime;
       GRANT SELECT, INSERT, DELETE ON rail_sessions TO rail_runtime;
     `)
     const {rowCount:safe} = await db.query(`

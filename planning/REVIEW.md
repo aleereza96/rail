@@ -13,3 +13,5 @@ The owner approved D1–D7, including today-only exceptions and audited same-day
 | D7 | Domain §4 specifies nearest integer without a tie rule. | Round positive halves up. One completion in eight qualifying sessions displays 13% alongside 1/8. |
 
 The roadmap treats the 14-day manual trial in Product §7 as research. The four-week product pilot starts after the MVP checks and private iPhone access verification. Neither the illustrative routine nor the 80% target becomes a product rule.
+
+The owner approved logging extra work on Today and showing it in Review (AC-12, AC-23 and AC-34). For example, an extra entry for Side project on Wednesday records the minutes worked that day. Tuesday's scheduled miss remains part of the adherence calculation.

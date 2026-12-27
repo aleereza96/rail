@@ -11,6 +11,7 @@ import { provisionRuntime } from '../scripts/runtime-role.mjs'
 import { planningTransaction } from '../server/utils/planning.ts'
 import { recordOutcome, correctOutcome, getHistory } from '../server/utils/outcomes.ts'
 import { getReview } from '../server/utils/review.ts'
+import { recordExtraSession } from '../server/utils/extra-sessions.ts'
 
 const dir = mkdtempSync(join(tmpdir(),'rail-runtime-'))
 const name = 'rail-runtime-' + randomUUID()
@@ -64,8 +65,12 @@ try {
     const {id} = committed.agenda.sessions[0]
     await recordOutcome(db,committed.active,instant,{id,revision:0,action:'Completed',actual:20})
     await correctOutcome(db,committed.active,instant,'2026-03-06',{id,revision:1,action:'Partial',actual:10,reason:'Test'})
+    await recordExtraSession(db,committed.active,instant,{action:'LogExtra',id:randomUUID(),
+      date:'2026-03-06',departmentId:plan.departments[0].id,minutes:15})
     assert.equal((await getHistory(db,committed.active,instant)).sessions[0].history.length,2)
-    assert.equal((await getReview(db,committed.active,instant)).overall.partial,1)
+    const review = await getReview(db,committed.active,instant)
+    assert.equal(review.overall.partial,1)
+    assert.equal(review.extraSessions[0].minutes,15)
     await planningTransaction(db,{revision:2,action:'clone'},clock)
     await planningTransaction(db,{revision:3,action:'commit',first:'2026-03-07',confirmed:true},clock)
     const later = new Date('2026-03-08T09:00:00Z')
@@ -76,7 +81,7 @@ try {
       'ALTER TABLE sessions DISABLE TRIGGER ALL','DELETE FROM planning','DELETE FROM constitutions',
       'UPDATE constitutions SET snapshot=NULL','UPDATE sessions SET planned_minutes=10',
       'DELETE FROM sessions','UPDATE outcome_events SET reason=NULL','DELETE FROM outcome_events',
-      'TRUNCATE sessions CASCADE'
+      'UPDATE extra_sessions SET actual_minutes=1','DELETE FROM extra_sessions','TRUNCATE sessions CASCADE'
     ]) await assert.rejects(db.query(sql),{code:'42501'})
     console.log('Passed restricted runtime provisioning, restoration grants, planning, session generation, correction, review and denied writes')
   } finally { await db.end() }

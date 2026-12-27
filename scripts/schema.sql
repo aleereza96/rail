@@ -175,3 +175,34 @@ END;
 $$;
 CREATE OR REPLACE TRIGGER protect_outcome BEFORE INSERT OR UPDATE OR DELETE ON outcome_events
   FOR EACH ROW EXECUTE FUNCTION protect_outcome();
+
+CREATE TABLE IF NOT EXISTS extra_sessions (
+  id uuid PRIMARY KEY,
+  constitution_id uuid NOT NULL REFERENCES constitutions(id),
+  department_id uuid NOT NULL,
+  local_date date NOT NULL,
+  actual_minutes integer NOT NULL CHECK (actual_minutes BETWEEN 1 AND 1440),
+  recorded_at timestamptz NOT NULL
+);
+CREATE INDEX IF NOT EXISTS extra_sessions_date ON extra_sessions(local_date);
+
+CREATE OR REPLACE FUNCTION protect_extra_session() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP <> 'INSERT' THEN
+    RAISE EXCEPTION 'Extra session history is append-only';
+  END IF;
+  IF NOT EXISTS (
+    SELECT FROM constitutions c
+    CROSS JOIN LATERAL jsonb_array_elements(c.snapshot->'departments') d
+    WHERE c.id=NEW.constitution_id AND c.status='active'
+      AND (d.value->>'id')::uuid=NEW.department_id
+      AND NEW.local_date >= c.effective_from
+      AND NEW.local_date=(NEW.recorded_at AT TIME ZONE (c.snapshot->>'zone'))::date
+  ) THEN
+    RAISE EXCEPTION 'Extra session must belong to an active department on its recording date';
+  END IF;
+  RETURN NEW;
+END;
+$$;
+CREATE OR REPLACE TRIGGER protect_extra_session BEFORE INSERT OR UPDATE OR DELETE ON extra_sessions
+  FOR EACH ROW EXECUTE FUNCTION protect_extra_session();

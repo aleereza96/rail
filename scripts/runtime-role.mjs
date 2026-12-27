@@ -67,7 +67,7 @@ export async function provisionRuntime(database = 'rail', port = 55432, dir = '.
       GRANT SELECT ON committed_obligations, session_state TO rail_runtime;
       GRANT INSERT (constitution_id, obligation_id, scheduled_date),
         SELECT (constitution_id, obligation_id, scheduled_date) ON sessions TO rail_runtime;
-      GRANT SELECT, INSERT ON outcome_events TO rail_runtime;
+      GRANT SELECT, INSERT ON outcome_events, extra_sessions TO rail_runtime;
     `)
     await owner.query('COMMIT')
     const runtime = new pg.Client({...local,user:'rail_runtime',password})

@@ -1,4 +1,5 @@
 import type { AgendaSession } from './agenda.ts'
+import type { ExtraSession } from './extra-sessions.ts'
 
 export type Cycle = {
   start:string // Configured boundary and selection key, including a shortened first cycle.
@@ -24,6 +25,7 @@ export type Review = {
   selected:Cycle|null
   overall:Score
   departments:DepartmentScore[]
+  extraSessions:ExtraSession[]
   zone:string|null
   today:string|null
 }

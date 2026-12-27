@@ -3,6 +3,7 @@ import type { AgendaSession } from '../../shared/agenda.ts'
 import type { Version } from '../../shared/draft.ts'
 import { score, type Cycle, type Review } from '../../shared/review.ts'
 import { addDays, calendar } from '../../shared/week.ts'
+import { getExtraSessions } from './extra-sessions.ts'
 
 export class InvalidCycle extends Error {}
 
@@ -10,7 +11,7 @@ export class InvalidCycle extends Error {}
 export async function getReview(db:PoolClient, active:Version|null, now:Date, requested?:string):Promise<Review> {
   if (!active) {
     if (requested) throw new InvalidCycle()
-    return {cycles:[],selected:null,overall:score([]),departments:[],zone:null,today:null}
+    return {cycles:[],selected:null,overall:score([]),departments:[],extraSessions:[],zone:null,today:null}
   }
   const {start,today} = calendar(active.snapshot,now)
   const zone = active.snapshot.zone
@@ -29,6 +30,7 @@ export async function getReview(db:PoolClient, active:Version|null, now:Date, re
   }
   const selected = cycles.find(c=>c.start===(requested ?? start))
   if (!selected) throw new InvalidCycle()
+  const last = selected.provisional ? today : selected.end
 
   const {rows:departments} = await db.query<{id:string,name:string}>(`
     SELECT (d.value->>'id')::uuid AS id, d.value->>'name' AS name
@@ -42,7 +44,7 @@ export async function getReview(db:PoolClient, active:Version|null, now:Date, re
   const {rows} = await db.query<{department_id:string,outcome:Outcome}>(`
     SELECT department_id, outcome FROM session_state
     WHERE scheduled_date BETWEEN $1::date AND $2::date AND cycle_start=$3::date
-  `,[selected.first,selected.provisional ? today : selected.end,selected.start])
+  `,[selected.first,last,selected.start])
   const grouped = new Map<string,Outcome[]>()
   for (const row of rows) {
     const list = grouped.get(row.department_id) ?? []
@@ -51,6 +53,7 @@ export async function getReview(db:PoolClient, active:Version|null, now:Date, re
   }
   return {
     cycles, selected, zone, today,
+    extraSessions:await getExtraSessions(db,selected.first,last),
     overall:score(rows.map(r=>r.outcome)),
     departments:departments.map(d=>({...d,...score(grouped.get(d.id) ?? [])}))
   }

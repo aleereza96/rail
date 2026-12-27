@@ -19,6 +19,7 @@ Logical product model; not a database schema. Field names and implementation det
 erDiagram
   CONSTITUTION ||--o{ DEPARTMENT : contains
   DEPARTMENT ||--o{ OBLIGATION : contains
+  DEPARTMENT ||--o{ EXTRA_SESSION : identifies
   OBLIGATION ||--o{ SESSION : generates
   SESSION ||--o| RECORD : has
 ```
@@ -79,6 +80,12 @@ The committed plan must not place more than 1440 nominal planned minutes on any 
 Unique occurrence key: (constitution_id, obligation_id, date). Exactly one constitution applies to any date. Sessions only exist on valid scheduled dates while that constitution applies; an inactive or withdrawn future version must not supply execution sessions.
 
 A session's state is derived from its Record: Pending if there are no events or the latest event is Undo, otherwise the latest outcome. At close, every still-pending session becomes Missed exactly once, including after undo. No live timer, session-start transition or work verification is required.
+
+### Extra session
+
+An extra session records work already done on the current local date. It carries a stable entry ID, the active constitution and department IDs, the local date, 1–1440 actual whole minutes, and its recording instant. The entry is immutable and can be created on an empty scheduled day. The service checks that the submitted date still matches today. Repeating the same submission on that date returns the stored result. A new entry ID allows another entry for the same department and day.
+
+Extra sessions have no planned minutes or outcome state. They do not enter the missed-session lifecycle, alter a scheduled result, or contribute to agenda totals or adherence.
 
 ### Record
 
@@ -156,6 +163,8 @@ Offer every cycle covered by an activated version through today, even with zero 
 
 All counts use the committed baseline; every due session belongs to exactly one state.
 
+List extra sessions within the selected cycle's applicable date range using the historical department label. Show their recorded minutes independently of the committed counts and score.
+
 Full-session adherence:
 
 ```
@@ -183,6 +192,7 @@ Pending planned minutes in Today = sum of baseline planned_minutes across Pendin
 7. An excused or partial session does not create a replacement occurrence. No automatic debt exists.
 8. Reports are derived from baseline plus latest records, not independently editable counters.
 9. Data and exception notes belong to the single authorized user; retention and backup mechanisms must preserve the same invariants.
+10. Each extra session traces to one department in the constitution active on its recording date and stays on that date.
 
 ## 6. Deferred domain extensions
 

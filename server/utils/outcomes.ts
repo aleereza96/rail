@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg'
 import type { Agenda, AgendaSession, OutcomeCommand } from '../../shared/agenda.ts'
 import type { Version } from '../../shared/draft.ts'
 import { calendar } from '../../shared/week.ts'
+import { getExtraSessions } from './extra-sessions.ts'
 
 export class OutcomeConflict extends Error {}
 export class InvalidOutcome extends Error {}
@@ -18,7 +19,7 @@ export async function closePending(db: PoolClient, today: string, now: Date) {
 }
 
 export async function getAgenda(db: PoolClient, active: Version|null, now: Date): Promise<Agenda> {
-  if (!active) return {date:null, sessions:[]}
+  if (!active) return {date:null, sessions:[], extraSessions:[]}
   const date = calendar(active.snapshot, now).today
   const {rows} = await db.query<AgendaSession>(`
     SELECT id, department_name AS department, obligation_name AS name, planned_minutes AS minutes,
@@ -26,7 +27,7 @@ export async function getAgenda(db: PoolClient, active: Version|null, now: Date)
     FROM session_state WHERE constitution_id=$1 AND scheduled_date=$2::date
     ORDER BY department_order, obligation_order
   `, [active.id, date])
-  return {date, sessions:rows}
+  return {date, sessions:rows, extraSessions:await getExtraSessions(db,date,date)}
 }
 
 export async function recordOutcome(db: PoolClient, active: Version|null, now: Date, input: OutcomeCommand) {

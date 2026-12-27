@@ -37,8 +37,9 @@ RAIL complements LockedIn, a calendar and ScreenZen. It does not replace or inte
 - **Constitution:** a versioned collection of departments and obligations, either editable as a draft or committed for a cycle.
 - **Session:** an occurrence of one obligation on a specific local calendar date.
 - **Record:** the declared outcome of that session, including an explanation for an exception.
+- **Extra session:** time already worked in a department on the current local date.
 
-See [DOMAIN.md](DOMAIN.md) for precise definitions. The concepts are deliberately limited to these five.
+See [DOMAIN.md](DOMAIN.md) for precise definitions.
 
 ## 5. Example constitution
 
@@ -68,6 +69,7 @@ Days are date-based, with no fixed start time in this release. The displayed age
 - Allow recording an outcome for any of today's pending sessions; order is guidance, not a mandatory queue.
 - Allow partial completion and explicit exceptions today. Let the user undo a mistaken recording today with a reason and visible history.
 - Show finished outcomes rather than deleting them.
+- Log extra work done today by choosing an active department and entering minutes worked.
 
 A session is not a timer. The user can work in LockedIn or elsewhere and return to RAIL to record the outcome.
 
@@ -84,6 +86,7 @@ A session is not a timer. The user can work in LockedIn or elsewhere and return 
 - Include every activated cycle, even one with zero sessions. Show planned, pending, completed, partial, missed and excused counts.
 - Show the overall and per-department adherence defined in the domain model.
 - Compare actual recorded outcomes with the committed baseline.
+- Show extra sessions for the selected cycle with their dates, departments and minutes.
 - Use that evidence to adjust the next draft, not retroactively change history.
 
 These are the only three primary screens. Initial setup can be part of Constitution.

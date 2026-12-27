@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Agenda, OutcomeCommand } from '../shared/agenda'
+import type { Agenda, TodayCommand } from '../shared/agenda'
 import ReviewPanel from './components/ReviewPanel.vue'
 import type { Cycle } from '../shared/review'
 import SessionHistory from './components/SessionHistory.vue'
@@ -145,7 +145,7 @@ async function write(body:Record<string,unknown>) {
     if (deferred && !modal.value?.open) syncCalendar()
   }
 }
-async function record(command:OutcomeCommand) {
+async function record(command:TodayCommand) {
   if (busy.value || !data.value) return
   message.value = ''
   busy.value = true
@@ -154,10 +154,17 @@ async function record(command:OutcomeCommand) {
     data.value = {...data.value, ...result}
   } catch (error:any) {
     await refresh()
-    message.value = error.statusCode === 409
-      ? 'This session changed or its date closed. Check the latest agenda.'
-      : error.statusCode === 422 ? 'Check the minutes or reason and try again.'
-      : 'Could not confirm the outcome. Check the latest agenda before retrying.'
+    if (command.action === 'LogExtra') {
+      message.value = error.statusCode === 409
+        ? 'This entry changed or its date closed. Check the latest agenda.'
+        : error.statusCode === 422 ? 'Choose an active department and enter 1 to 1440 whole minutes.'
+        : 'Could not confirm the extra session. Check Today before retrying.'
+    } else {
+      message.value = error.statusCode === 409
+        ? 'This session changed or its date closed. Check the latest agenda.'
+        : error.statusCode === 422 ? 'Check the minutes or reason and try again.'
+        : 'Could not confirm the outcome. Check the latest agenda before retrying.'
+    }
   } finally {
     busy.value = false
     if (deferred) syncCalendar()
@@ -217,6 +224,7 @@ function remove(i:number,j=-1) {
       <p v-if="message && !modal?.open" role="alert">{{ message }}</p>
       <template v-if="todayView">
         <TodayAgenda :first="data.queued?.first" :agenda="data.agenda" :busy="busy"
+          :departments="data.active?.snapshot.departments ?? []"
         @record="record" @constitution="showConstitution"/>
         <SessionHistory v-if="data.agenda.date" ref="historyPanel" :date="data.agenda.date" @changed="syncCalendar"/>
       </template>

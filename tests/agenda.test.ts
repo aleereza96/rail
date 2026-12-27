@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { outcomeCommand } from '../shared/agenda.ts'
+import { outcomeCommand, todayCommand } from '../shared/agenda.ts'
 
 test('AC-15,18–21 · restrict declarations to allowed fields and require explicit reasons',()=>{
   const target = {id:crypto.randomUUID(),revision:0}
@@ -16,4 +16,14 @@ test('AC-15,18–21 · restrict declarations to allowed fields and require expli
   ]
   for (const command of valid) assert(outcomeCommand.safeParse({...target,...command}).success)
   for (const command of invalid) assert(!outcomeCommand.safeParse({...target,...command}).success)
+})
+
+test('AC-34 · accept only a date, department, submission ID and valid whole minutes for extra work',()=>{
+  const input = {action:'LogExtra',id:crypto.randomUUID(),date:'2026-03-06',
+    departmentId:crypto.randomUUID(),minutes:1}
+  assert(todayCommand.safeParse(input).success)
+  assert(todayCommand.safeParse({...input,minutes:1440}).success)
+  for (const overrides of [
+    {minutes:0},{minutes:1.5},{minutes:1441},{date:'2026-02-30'},{departmentId:''},{outcome:'Completed'}
+  ]) assert(!todayCommand.safeParse({...input,...overrides}).success)
 })

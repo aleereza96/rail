@@ -69,7 +69,7 @@ onUnmounted(() => { request++ })
       <b>{{ report.selected.provisional ? 'Provisional' : 'Settled' }}</b>
       <small v-if="report.selected.provisional">Sessions through {{ report.today }}</small>
     </div>
-    <p v-if="!report.overall.planned">No sessions {{ report.selected.provisional ? 'due yet' : 'scheduled' }} in this cycle.</p>
+    <p v-if="!report.overall.planned">No obligations {{ report.selected.provisional ? 'due yet' : 'scheduled' }} in this cycle.</p>
     <template v-for="card in cards" :key="card.id">
       <article :class="card.id==='overall' ? 'overall' : 'department'">
         <div class="bar">
@@ -88,6 +88,18 @@ onUnmounted(() => { request++ })
       </article>
       <small v-if="card.id==='overall'" class="formula">Adherence divides completed sessions by the total completed, partial and missed. Pending and excused sessions are excluded.</small>
     </template>
+    <section v-if="report.extraSessions.length" class="section">
+      <div class="bar">
+        <h2>Extra sessions</h2>
+        <b>{{ report.extraSessions.reduce((total,session)=>total+session.minutes,0) }} min total</b>
+      </div>
+      <ul class="extra-sessions">
+        <li v-for="session in report.extraSessions" :key="session.id" class="bar">
+          <span>{{ session.department }} · <time :datetime="session.date">{{ session.date }}</time></span>
+          <b>{{ session.minutes }} min</b>
+        </li>
+      </ul>
+    </section>
   </template>
 </template>
 
@@ -109,6 +121,8 @@ article span { overflow-wrap:anywhere }
 .formula { margin:10px 0 18px }
 .department { margin-top:10px; padding:14px clamp(16px,4vw,28px) }
 .department .metrics, .track + .metrics { border-top:0; padding-top:0; margin-top:12px }
+.extra-sessions { list-style:none; padding:0 }
+.extra-sessions li { border-top:1px solid var(--edge); padding:10px 0; overflow-wrap:anywhere }
 @media (max-width:560px) {
   .review-title label { width:100% }
 }

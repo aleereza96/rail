@@ -5,8 +5,9 @@ import pg from 'pg'
 import { planningTransaction, reconcilePlanning } from '../server/utils/planning.ts'
 import { correctOutcome, getAgenda, recordOutcome } from '../server/utils/outcomes.ts'
 import { getReview, InvalidCycle } from '../server/utils/review.ts'
+import { recordExtraSession, ExtraSessionConflict, InvalidExtraSession } from '../server/utils/extra-sessions.ts'
 
-test('AC-23–27 · empty cycles, pooled counts, midnight expiry, immutable labels and corrections', async()=>{
+test('AC-23–27,34 · cycle counts, extra sessions, midnight expiry, immutable labels and corrections', async()=>{
   const schema = 'test_' + crypto.randomUUID().replaceAll('-','')
   const pool = new pg.Pool({host:'127.0.0.1',port:55432,user:'rail',database:'rail',
     password:readFileSync('.local/password','utf8')})
@@ -42,6 +43,22 @@ test('AC-23–27 · empty cycles, pooled counts, midnight expiry, immutable labe
     const empty = await review()
     assert.equal(empty.overall.percent,null)
     assert.equal(empty.overall.planned,0)
+    const extra = {action:'LogExtra',id:crypto.randomUUID(),date:'2026-03-06',
+      departmentId:plan.departments[0]!.id,minutes:45} as const
+    await assert.rejects(recordExtraSession(db,active,now,{...extra,departmentId:crypto.randomUUID()}),InvalidExtraSession)
+    await recordExtraSession(db,active,now,extra)
+    await recordExtraSession(db,active,now,extra)
+    await assert.rejects(recordExtraSession(db,active,now,{...extra,minutes:10}),ExtraSessionConflict)
+    const extraRow = {id:extra.id,date:extra.date,department:'Art',minutes:45}
+    const emptyAgenda = await getAgenda(db,active,now)
+    assert.deepEqual(emptyAgenda.sessions,[])
+    assert.deepEqual(emptyAgenda.extraSessions,[extraRow])
+    assert.deepEqual(await review(),{...empty,extraSessions:[extraRow]})
+    await assert.rejects(db.query('DELETE FROM extra_sessions'),/append-only/)
+    await assert.rejects(db.query(`
+      INSERT INTO extra_sessions(id,constitution_id,department_id,local_date,actual_minutes,recorded_at)
+      VALUES (gen_random_uuid(),$1,$2,'2026-03-05',45,$3)
+    `,[active!.id,extra.departmentId,now]),/recording date/)
     now = new Date('2026-03-08T12:00Z') // Sunday, Saturday's session already missed
     await review()
     const {sessions} = await getAgenda(db,active,now)
@@ -59,10 +76,17 @@ test('AC-23–27 · empty cycles, pooled counts, midnight expiry, immutable labe
     assert.deepEqual(current.overall,{planned:10,completed:6,partial:1,missed:1,excused:1,pending:1,denominator:8,percent:75})
     assert.deepEqual(current.departments.map(d=>d.percent),[100,0,null])
     assert(!JSON.stringify(current).includes('private text'))
-    assert.equal((await review('2026-02-28')).overall.planned,0)
+    assert.deepEqual(current.extraSessions,[])
+    assert.deepEqual((await review('2026-02-28')).extraSessions,[extraRow])
+    const sunday = {...extra,id:crypto.randomUUID(),date:'2026-03-08',minutes:17}
+    await recordExtraSession(db,active,now,sunday)
+    const sundayRow = {id:sunday.id,date:sunday.date,department:'Art',minutes:17}
+    assert.deepEqual(await review(),{...current,extraSessions:[sundayRow]})
     await assert.rejects(review('2026-03-06'),InvalidCycle)
     await assert.rejects(review('2026-03-14'),InvalidCycle)
     now = new Date('2026-03-08T20:30Z') // local Monday midnight
+    await assert.rejects(recordExtraSession(db,active,now,{...sunday,id:crypto.randomUUID()}),ExtraSessionConflict)
+    assert.deepEqual((await getAgenda(db,active,now)).extraSessions,[])
     const expired = await review()
     assert.deepEqual(expired.overall,{...current.overall,missed:2,pending:0,denominator:9,percent:67})
     await planningTransaction(db,{action:'clone',revision:2},clock)
@@ -72,6 +96,7 @@ test('AC-23–27 · empty cycles, pooled counts, midnight expiry, immutable labe
     now = new Date('2026-03-14T12:00Z')
     assert.equal((await review()).departments[0]!.name,'Music')
     const settled = await review('2026-03-07')
+    assert.deepEqual(settled.extraSessions,[sundayRow])
     assert.equal(settled.departments[0]!.name,'Art')
     assert.equal(settled.selected!.provisional,false)
     assert.equal(settled.overall.planned,11) // Thursday's missed obligation

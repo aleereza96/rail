@@ -37,12 +37,13 @@ Today derives a finite agenda from the constitution, with minimal ongoing admini
 
 ### Acceptance criteria
 
-- **AC-12:** On a scheduled weekday, exactly one session per matching obligation appears for the local date with its original department, name and planned minutes. No sessions appear for unselected days.
+- **AC-12:** On a scheduled weekday, exactly one committed session per matching obligation appears for the local date with its original department, name and planned minutes. Committed sessions appear only on selected days.
 - **AC-13:** Today presents pending sessions in committed department and obligation order; the first pending item is recommended next. Users may record any session without following that order.
 - **AC-14:** Today distinguishes pending, completed, partial, missed and excused states, shows zero missed today with no manual Missed action, displays counts, and calculates pending planned minutes using only pending sessions. A partial or excused session has closed for agenda purposes.
 - **AC-15:** For a pending session, the user may record completed or partial with a valid actual-minute value. Completion is self-reported; no timer, tracking integration or background monitor is required.
 - **AC-16:** When a local date ends, any pending session from that date becomes missed. The next date's agenda never includes accidental rollover or extra debt. This remains true when the user does not open the app for several days.
 - **AC-17:** An empty day shows an honest no-obligations state. Before the first commitment activates, Today directs the user to Constitution. It does not silently invent work.
+- **AC-34:** On Today, after a constitution activates, the user can log work already done by choosing an active department and entering 1–1440 whole minutes. The entry appears on today's local date even when no obligations are scheduled. Repeat submissions of the same entry save once. A form from a previous date is rejected. Extra sessions are immutable and excluded from agenda totals and adherence.
 
 ## F4. Commitment protection, exceptions and corrections
 
@@ -63,7 +64,7 @@ Provide a simple report by weekly cycle and department.
 
 ### Acceptance criteria
 
-- **AC-23:** Review defaults to the current cycle and offers selection of all previous cycles covered by an activated constitution, including cycles with zero sessions. Before activation there is no review cycle. It shows planned, pending, completed, partial, missed and excused counts and the adherence calculation defined in DOMAIN.md.
+- **AC-23:** Review defaults to the current cycle and offers selection of all previous cycles covered by an activated constitution, including cycles with zero sessions. Before activation there is no review cycle. It shows planned, pending, completed, partial, missed and excused counts and the adherence calculation defined in DOMAIN.md. Show the selected cycle's extra sessions with dates, department labels and minutes.
 - **AC-24:** Every department report uses the same metric and denominator rule as the overall report. Overall adherence uses pooled counts, not an average of department percentages. Historical labels remain as committed.
 - **AC-25:** Pending sessions and future dates do not lower current adherence; current-cycle results are labeled provisional. Excused sessions are excluded from the score but visibly counted. A zero denominator displays "Not enough recorded sessions", not 0% or 100%.
 - **AC-26:** At cycle end, a review is reproducible from persisted outcomes and the immutable baseline. Corrections update the report with preserved history. No manually edited score is stored.
@@ -93,7 +94,7 @@ The following are not part of v0.1:
 
 ## Release gate
 
-1. All AC-01–AC-33 pass using the agreed date and state semantics. Include tests around cycle boundaries, first midweek activation, duplicate prevention, timezone/day transitions, corrections and zero denominators.
+1. All AC-01–AC-34 pass using the agreed date and state semantics. Include tests around cycle boundaries, first midweek activation, duplicate prevention, timezone/day transitions, corrections and zero denominators.
 2. Complete a manual end-to-end flow: draft → commit → daily outcomes and excuse → review → next-cycle revision.
 3. Verify that no active baseline can be accidentally altered and no missed session carries debt forward.
 4. Verify mobile and desktop daily-flow usability, persistence and a recovery path for data.
